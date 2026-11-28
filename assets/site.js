@@ -87,22 +87,41 @@
     if (event.target === dialog && (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom)) dialog.close();
   });
   const copyButton = document.querySelector('[data-copy-bibtex]');
+  const copyStatus = dialog.querySelector('.copy-status');
+  let copyTimer;
+  const setCopyFeedback = (label, statusText) => {
+    clearTimeout(copyTimer);
+    copyButton.querySelector('span').textContent = label;
+    if (copyStatus) {
+      copyStatus.textContent = statusText;
+      copyStatus.classList.add('show');
+    }
+    copyTimer = setTimeout(() => {
+      copyButton.querySelector('span').textContent = 'Copy BibTeX';
+      copyStatus?.classList.remove('show');
+    }, 2400);
+  };
+  dialog.addEventListener('close', () => {
+    clearTimeout(copyTimer);
+    copyButton.querySelector('span').textContent = 'Copy BibTeX';
+    copyStatus?.classList.remove('show');
+  });
   copyButton.addEventListener('click', async () => {
     const code = document.querySelector('#bibtex-code');
     const citation = code.textContent.trim();
     try {
       if (!navigator.clipboard?.writeText) throw new Error('Clipboard unavailable');
       await navigator.clipboard.writeText(citation);
-      copyButton.querySelector('span').textContent = 'Copied!';
-      announce('BibTeX copied to clipboard');
-      setTimeout(() => { copyButton.querySelector('span').textContent = 'Copy BibTeX'; }, 2200);
+      setCopyFeedback('Copied!', 'Copied to clipboard');
+      if (!dialog.open) announce('BibTeX copied to clipboard');
     } catch {
       const selection = window.getSelection();
       const range = document.createRange();
       range.selectNodeContents(code);
       selection.removeAllRanges();
       selection.addRange(range);
-      announce('Citation selected. Press ⌘C or Ctrl+C to copy.');
+      setCopyFeedback('Selected', 'Press ⌘C or Ctrl+C');
+      if (!dialog.open) announce('Citation selected. Press ⌘C or Ctrl+C to copy.');
     }
   });
 })();
