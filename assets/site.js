@@ -38,17 +38,18 @@
   document.addEventListener('keydown', event => { if (event.key === 'Escape' && nav.classList.contains('open')) { closeMenu(); menuButton.focus(); } });
   window.matchMedia('(min-width: 651px)').addEventListener('change', closeMenu);
 
-  const revealElements = document.querySelectorAll('.reveal');
+  const revealElements = [...document.querySelectorAll('.reveal')];
+  let revealObserver;
+  const markVisible = el => {
+    el.classList.add('visible');
+    revealObserver?.unobserve(el);
+  };
   if ('IntersectionObserver' in window) {
-    const revealObserver = new IntersectionObserver(entries => {
-      entries.forEach(entry => {
-        if (!entry.isIntersecting) return;
-        entry.target.classList.add('visible');
-        revealObserver.unobserve(entry.target);
-      });
-    }, { threshold: 0.06, rootMargin: '0px 0px -15px 0px' });
+    revealObserver = new IntersectionObserver(entries => {
+      entries.forEach(entry => { if (entry.isIntersecting) markVisible(entry.target); });
+    }, { threshold: 0.04, rootMargin: '0px 0px -10px 0px' });
     revealElements.forEach(section => revealObserver.observe(section));
-  } else revealElements.forEach(section => section.classList.add('visible'));
+  } else revealElements.forEach(markVisible);
 
   const navLinks = [...nav.querySelectorAll('a')];
   const navSections = navLinks.map(link => document.querySelector(link.hash));
@@ -56,6 +57,9 @@
   let scrollFrame = 0;
   const updateScroll = () => {
     scrollFrame = 0;
+    revealElements.forEach(el => {
+      if (!el.classList.contains('visible') && el.getBoundingClientRect().top <= window.innerHeight * 0.98) markVisible(el);
+    });
     const scrollableHeight = html.scrollHeight - window.innerHeight;
     progress.style.transform = `scaleX(${scrollableHeight > 0 ? Math.min(1, Math.max(0, window.scrollY / scrollableHeight)) : 0})`;
     let active = navSections[0];
