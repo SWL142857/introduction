@@ -4,11 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
-  <title>Rel-LLM 与 ToG：关系表上的图推理路线 · Shiwei Liu</title>
-  <meta name="description" content="关系数据库本身就是一种图。表是节点类型，行是实体，外键是边，时间戳提供演化顺序。Rel-LLM 和 ToG-style reasoning 的核心问题是：能不能让大模型在这种结构上做可解释的…">
+  <title>关系数据库上的图推理：GNN 投影与 ToG 显式探索的权衡 · Shiwei Liu</title>
+  <meta name="description" content="关系数据库天然是一张带有时间戳和外键约束的异构图。对比 Rel-LLM 的 GNN 压缩路线与 ToG 风格的显式多跳探索在可解释性、防泄漏与成本上的取舍。">
   <meta name="author" content="Shiwei Liu">
-  <meta property="og:title" content="Rel-LLM 与 ToG：关系表上的图推理路线 · Shiwei Liu">
-  <meta property="og:description" content="关系数据库本身就是一种图。表是节点类型，行是实体，外键是边，时间戳提供演化顺序。Rel-LLM 和 ToG-style reasoning 的核心问题是：能不能让大模型在这种结构上做可解释的…">
+  <meta property="og:title" content="关系数据库上的图推理：GNN 投影与 ToG 显式探索的权衡 · Shiwei Liu">
+  <meta property="og:description" content="关系数据库天然是一张带有时间戳和外键约束的异构图。对比 Rel-LLM 的 GNN 压缩路线与 ToG 风格的显式多跳探索在可解释性、防泄漏与成本上的取舍。">
   <meta property="og:type" content="article">
   <meta property="og:url" content="https://swl142857.github.io/introduction/notes/rel-llm-tog-graph-reasoning/">
   <link rel="canonical" href="https://swl142857.github.io/introduction/notes/rel-llm-tog-graph-reasoning/">
@@ -37,7 +37,7 @@
   <header class="site-header">
     <div class="header-inner">
       <a class="wordmark" href="../../" aria-label="Shiwei Liu, homepage"><img class="wordmark-avatar" src="../../assets/new-avatar.jpeg" alt="" width="34" height="34"><span>Shiwei Liu<span class="wordmark-note"> / notes</span></span></a>
-      <span class="header-article-title" aria-hidden="true">Rel-LLM 与 ToG：关系表上的图推理路线</span>
+      <span class="header-article-title" aria-hidden="true">关系数据库上的图推理：GNN 投影与 ToG 显式探索的权衡</span>
       <div class="header-actions">
         <nav class="main-nav" id="main-nav" aria-label="Main navigation">
           <a href="../">All Notes</a>
@@ -60,44 +60,30 @@
           <time datetime="2026-06-17">Jun 17, 2026</time>
           <span>3 min read</span>
         </div>
-        <h1>Rel-LLM 与 ToG：关系表上的图推理路线</h1>
+        <h1>关系数据库上的图推理：GNN 投影与 ToG 显式探索的权衡</h1>
         <div class="article-tags"><span>Rel-LLM</span><span>ToG</span><span>Graph Reasoning</span><span>Relational Learning</span></div>
       </header>
 
       <article class="article-body reveal">
-        <p>关系数据库本身就是一种图。表是节点类型，行是实体，外键是边，时间戳提供演化顺序。Rel-LLM 和 ToG-style reasoning 的核心问题是：能不能让大模型在这种结构上做可解释的预测，而不是只把表格拍平成文本。</p>
-<p>这里比较两条路线：一条用 GNN 压缩关系结构，再把表示交给 LLM；另一条让模型显式选择关系、搜索实体并保留推理路径。它们的差别不仅是精度，也包括成本、延迟和解释方式。</p>
-<h2 id="sec-1">Rel-LLM 的基本思路<a class="heading-anchor" href="#sec-1" aria-label="Link to Rel-LLM 的基本思路">#</a></h2>
-<p>Rel-LLM 面向 RelBench 这类关系学习任务。它把多表数据库构造成异构实体图，然后在预测时间点采样 temporal-aware subgraph，再用 GNN 或 LLM 进行推理。</p>
-<p>传统路线是：</p>
-<ol><li>从关系表构造 heterogeneous entity graph。</li><li>按时间点采样相关子图。</li><li>用 GraphSAGE 等 GNN 编码结构。</li><li>将图表示投影到 LLM 空间。</li><li>用 JSON prompt 或 soft prompting 让 LLM 输出分类/回归结果。</li></ol>
-<p>这条路线的优点是效率高、可训练、和传统图学习兼容；缺点是解释性不一定强，GNN 表示经过压缩后，模型到底用了哪些关系和实体并不总是清楚。</p>
-<h2 id="sec-2">ToG-style reasoning 的替代路线<a class="heading-anchor" href="#sec-2" aria-label="Link to ToG-style reasoning 的替代路线">#</a></h2>
-<p>ToG 的思路更接近“显式探索”。它不先把图压成向量，而是让 LLM 逐跳选择关系、搜索实体、评分、剪枝，并判断当前证据是否足够。</p>
-<p>迁移到 Rel-LLM 后，主循环大致是：</p>
-<ol><li><code>RelationPruner</code>：从当前实体可走的外键关系里选出最相关的关系。</li><li><code>EntitySearcher</code>：沿关系在 HeteroData / edge_index 中找到候选实体。</li><li><code>EntityScorer</code>：根据任务上下文给候选实体打分。</li><li><code>EntityPruner</code>：保留前沿实体和实体链。</li><li><code>SufficiencyReasoner</code>：判断已有三元组是否足够预测。</li><li><code>PredictionGenerator</code>：生成分类标签或回归值。</li></ol>
-<p>这等于是把“图推理路径”变成一串可检查的实体链。</p>
-<h2 id="sec-3">三种剪枝工具<a class="heading-anchor" href="#sec-3" aria-label="Link to 三种剪枝工具">#</a></h2>
-<p>设计里支持三种关系/实体筛选方式：</p>
-<ul><li><code>llm</code>：语义理解最强，成本最高，稳定性依赖 prompt。</li><li><code>bm25</code>：便宜、快、可复现，适合文本字段比较明确的场景。</li><li><code>sentencebert</code>：比 BM25 更语义化，比 LLM 更便宜，但需要 embedding 模型。</li></ul>
-<p>这给了一个很实用的工程策略：先用 BM25 或 SentenceBERT 过滤，再把少量候选交给 LLM 做最终判断。纯 LLM 探索很漂亮，但在大图上容易被成本和延迟拖垮。</p>
-<h2 id="sec-4">关系表图推理的关键难点<a class="heading-anchor" href="#sec-4" aria-label="Link to 关系表图推理的关键难点">#</a></h2>
-<p>关系表不是普通知识图谱，它有几个特殊问题：</p>
-<ul><li>行实体通常缺少自然语言名称，需要从关键列生成文本表示。</li><li>外键边有方向，forward 和 reverse 的语义不同。</li><li>时间很重要，不能把预测时间之后的信息泄漏进去。</li><li>数值列、类别列、文本列需要不同序列化方式。</li><li>回归任务比问答任务更难解释，因为答案不是一个实体名。</li></ul>
-<p>所以 ToG 不能照搬到数据库上，必须加上表结构、任务元数据和 temporal constraint。</p>
-<h2 id="sec-5">GNN 路线和 ToG 路线怎么选<a class="heading-anchor" href="#sec-5" aria-label="Link to GNN 路线和 ToG 路线怎么选">#</a></h2>
-<p>我的阶段性判断是：</p>
-<ul><li>如果目标是 benchmark 性能和训练效率，GNN + LLM 更稳。</li><li>如果目标是解释路径、debug 数据泄漏、生成可读证据链，ToG-style 更合适。</li><li>如果任务很大，可以用 GNN 或 embedding 做候选收缩，再用 ToG 做局部解释。</li></ul>
-<p>这其实和 GraphRAG 很像：向量/模型负责快速缩小范围，显式图探索负责解释和多跳结构。</p>
-<h2 id="sec-6">可继续写的研究问题<a class="heading-anchor" href="#sec-6" aria-label="Link to 可继续写的研究问题">#</a></h2>
-<p>后续这条线还可以继续展开：</p>
-<ul><li>如何自动选择每个表的关键列，生成更好的实体文本？</li><li>如何避免 ToG 探索中的时间泄漏？</li><li>如何把 ToG 产生的路径作为 GNN 的可解释监督？</li><li>如何评估关系推理路径是否真的有用，而不是事后合理化？</li><li>如何在分类和回归任务之间统一 PredictionGenerator？</li></ul>
-<p>关系数据库上的 LLM 推理很有潜力，因为企业数据天然以表和外键存在。真正有价值的系统，应该能在表结构里走路，而不是只把表格转成一大段 prompt。</p>
+        <p>企业级真实数据绝大部分并不存在知识图谱里，而是躺在关系型数据库中——表是节点类型，每一行是实体，外键天然构成有向边，时间戳刻画了演化顺序。围绕 RelBench 这类关系表学习基准，一个很有意思的问题是：<strong>LLM 怎样才能顺着表结构“走”起来，而不是把整张表拍平成一坨冗长文本？</strong></p>
+<p>实践中会遇到两条截然不同的技术路线：一条沿袭 <code>Rel-LLM</code> 用 GNN 压缩子图表示再投影给 LLM；另一条借鉴 <code>ToG（Think-on-Graph）</code> 让 LLM 沿外键显式选边、搜实体并保留推理链。</p>
+<h2 id="sec-1">路线 A：时间感知子图 + GNN 压缩投影<a class="heading-anchor" href="#sec-1" aria-label="Link to 路线 A：时间感知子图 + GNN 压缩投影">#</a></h2>
+<p>Rel-LLM 类的做法首先把多表库构造成异构实体图，针对每个样本的预测时间点采样 <strong>temporal-aware subgraph</strong>（严格截断未来边防止时间泄漏），再经过 GraphSAGE 等异构 GNN 编码成低维结构向量，通过轻量投影层作为 soft prompt 喂给 LLM，输出分类或回归预测。</p>
+<p>这条路线的优势很务实：<strong>训练高效、数值信号处理稳、能直接吃透大规模多跳邻域统计特征</strong>；但缺点同样明显——经过多层 message passing 压缩后，表征变成黑盒，很难说清模型最终做决策时究竟依赖了哪几条外键和哪几行历史记录。</p>
+<h2 id="sec-2">路线 B：ToG-Style 显式外键探索<a class="heading-anchor" href="#sec-2" aria-label="Link to 路线 B：ToG-Style 显式外键探索">#</a></h2>
+<p>如果想要一条人类可读、能直接用来 debug 的推理路径，ToG 风格的探索循环更有吸引力：</p>
+<ol><li><code>RelationPruner</code>：从当前实体出发，结合任务语境筛选最值得走的几个外键关系；</li><li><code>EntitySearcher</code>：沿选定边在异构索引中召回候选行实体；</li><li><code>EntityScorer &amp; Pruner</code>：用轻量打分器（<code>BM25</code> / <code>SentenceBERT</code> / <code>LLM</code>）对前沿实体排序剪枝，控制分支爆炸；</li><li><code>SufficiencyReasoner &amp; PredictionGenerator</code>：判断已有三元组链条是否足以回答任务，足够则生成最终预测并附带完整实体路径。</li></ol>
+<p>在筛选器选型上，纯靠 LLM 给每跳候选打分在大图上很快会被延迟和 API 成本拖垮。更实用的混合策略是<strong>用 BM25 或 SentenceBERT 做粗排收缩前沿宽度，只在最后少数关键分叉交给 LLM 裁决</strong>。</p>
+<h2 id="sec-3">数据库图推理绕不开的三个坑<a class="heading-anchor" href="#sec-3" aria-label="Link to 数据库图推理绕不开的三个坑">#</a></h2>
+<p>把知识图谱上的 ToG 直接搬到关系库上一定会踩坑，因为数据库有三个独特约束：</p>
+<ul><li><strong>行实体没有天然名字</strong>：知识图谱节点有 <code>Barack Obama</code>，数据库一行往往只有 <code>user_id=94821</code> 和一堆数值/枚举列，必须先自动挑出信息量高的列做文本序列化；</li><li><strong>时间泄漏极度隐蔽</strong>：一条外键关联的订单或评论可能发生在预测时间戳之后，显式探索每走一步都必须带严格的时间窗过滤；</li><li><strong>回归任务比 QA 更难解释</strong>：在分类或连续值回归（如预测未来消费额/流失率）上，答案不再是某一个实体节点名，而是多条路径统计分布的综合结果。</li></ul>
+<h2 id="sec-4">工程选型判断<a class="heading-anchor" href="#sec-4" aria-label="Link to 工程选型判断">#</a></h2>
+<p>如果追求端到端 benchmark 精度和数值拟合稳定性，<strong>GNN + LLM</strong> 依然是更可靠的主力；而一旦进入<strong>需要排查特征泄漏、生成可审计证据链、或处理长尾稀疏外键</strong>的场景，<strong>ToG-style 显式路径探索</strong>的价值就会立刻凸显。更理想的方向是让两层协同：GNN/向量快速锁定局部子图与先验，显式路径探索负责给出可验证的解释轨迹。</p>
       </article>
 
       <nav class="article-pager reveal" aria-label="More notes">
-        <a class="pager-card prev" href="../rag-graphrag-research-notes/"><span class="pager-dir">← Previous</span><strong>RAG 到 GraphRAG：我的检索增强生成研究笔记</strong></a>
-        <a class="pager-card next" href="../reproductive-ai-literature-mining/"><span class="pager-dir">Next →</span><strong>一次可复现的生殖医学 AI 文献挖掘流程</strong></a>
+        <a class="pager-card prev" href="../rag-graphrag-research-notes/"><span class="pager-dir">← Previous</span><strong>从 Naive RAG 到结构化多跳推理：LoCoRAG 与 GraphRAG 的工程思考</strong></a>
+        <a class="pager-card next" href="../vibe-coding-tool-making/"><span class="pager-dir">Next →</span><strong>交互式前端与 Agent Skill：把科研直觉做成可摸到的工具</strong></a>
       </nav>
 
       <footer class="site-footer notes-footer"><p>© 2026 Shiwei Liu <span>·</span> Research Notes</p><a href="../">All Notes <span aria-hidden="true">→</span></a></footer>
@@ -106,12 +92,10 @@
     <aside class="article-toc" aria-label="Table of contents">
       <div class="toc-label">ON THIS PAGE</div>
       <nav class="toc-nav">
-        <a href="#sec-1" class="toc-link level-2">Rel-LLM 的基本思路</a>
-          <a href="#sec-2" class="toc-link level-2">ToG-style reasoning 的替代路线</a>
-          <a href="#sec-3" class="toc-link level-2">三种剪枝工具</a>
-          <a href="#sec-4" class="toc-link level-2">关系表图推理的关键难点</a>
-          <a href="#sec-5" class="toc-link level-2">GNN 路线和 ToG 路线怎么选</a>
-          <a href="#sec-6" class="toc-link level-2">可继续写的研究问题</a>
+        <a href="#sec-1" class="toc-link level-2">路线 A：时间感知子图 + GNN 压缩投影</a>
+          <a href="#sec-2" class="toc-link level-2">路线 B：ToG-Style 显式外键探索</a>
+          <a href="#sec-3" class="toc-link level-2">数据库图推理绕不开的三个坑</a>
+          <a href="#sec-4" class="toc-link level-2">工程选型判断</a>
         <span class="toc-indicator" aria-hidden="true"></span>
       </nav>
       <div class="toc-actions">

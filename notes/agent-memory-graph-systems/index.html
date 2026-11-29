@@ -4,11 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
-  <title>Agent Memory 与图记忆系统：从论文到招聘场景 · Shiwei Liu</title>
-  <meta name="description" content="Agent 的能力不只取决于单次推理，还取决于它能不能在长期交互中保留有用经验。Memory 研究试图回答一个朴素但困难的问题：系统到底应该记住什么、怎么记、什么时候取出来、如何避免记错。">
+  <title>Agent Memory 与图记忆系统：从分层记忆到可控决策 · Shiwei Liu</title>
+  <meta name="description" content="当 Agent 从单轮对话走向长程任务，什么该存、存成什么结构、如何避免大模型“既当计算器又当裁判”？结合图记忆设计与招聘系统工程落地的一些思考。">
   <meta name="author" content="Shiwei Liu">
-  <meta property="og:title" content="Agent Memory 与图记忆系统：从论文到招聘场景 · Shiwei Liu">
-  <meta property="og:description" content="Agent 的能力不只取决于单次推理，还取决于它能不能在长期交互中保留有用经验。Memory 研究试图回答一个朴素但困难的问题：系统到底应该记住什么、怎么记、什么时候取出来、如何避免记错。">
+  <meta property="og:title" content="Agent Memory 与图记忆系统：从分层记忆到可控决策 · Shiwei Liu">
+  <meta property="og:description" content="当 Agent 从单轮对话走向长程任务，什么该存、存成什么结构、如何避免大模型“既当计算器又当裁判”？结合图记忆设计与招聘系统工程落地的一些思考。">
   <meta property="og:type" content="article">
   <meta property="og:url" content="https://swl142857.github.io/introduction/notes/agent-memory-graph-systems/">
   <link rel="canonical" href="https://swl142857.github.io/introduction/notes/agent-memory-graph-systems/">
@@ -37,7 +37,7 @@
   <header class="site-header">
     <div class="header-inner">
       <a class="wordmark" href="../../" aria-label="Shiwei Liu, homepage"><img class="wordmark-avatar" src="../../assets/new-avatar.jpeg" alt="" width="34" height="34"><span>Shiwei Liu<span class="wordmark-note"> / notes</span></span></a>
-      <span class="header-article-title" aria-hidden="true">Agent Memory 与图记忆系统：从论文到招聘场景</span>
+      <span class="header-article-title" aria-hidden="true">Agent Memory 与图记忆系统：从分层记忆到可控决策</span>
       <div class="header-actions">
         <nav class="main-nav" id="main-nav" aria-label="Main navigation">
           <a href="../">All Notes</a>
@@ -58,52 +58,33 @@
         <div class="article-meta">
           <span class="writing-cat">RAG &amp; MEMORY</span>
           <time datetime="2026-06-17">Jun 17, 2026</time>
-          <span>4 min read</span>
+          <span>3 min read</span>
         </div>
-        <h1>Agent Memory 与图记忆系统：从论文到招聘场景</h1>
-        <div class="article-tags"><span>Agent</span><span>Memory</span><span>Graph</span><span>Multi-agent</span></div>
+        <h1>Agent Memory 与图记忆系统：从分层记忆到可控决策</h1>
+        <div class="article-tags"><span>Agent</span><span>Memory</span><span>Graph</span><span>Systems</span></div>
       </header>
 
       <article class="article-body reveal">
-        <p>Agent 的能力不只取决于单次推理，还取决于它能不能在长期交互中保留有用经验。Memory 研究试图回答一个朴素但困难的问题：系统到底应该记住什么、怎么记、什么时候取出来、如何避免记错。</p>
-<p>这条研究线一端连接论文中的分层记忆与反思机制，另一端连接招聘系统中的候选人、岗位、历史决策和审计记录。把两端放在一起，才能看见“记忆”从概念走向系统时真正增加了什么。</p>
-<h2 id="sec-1">记忆不等于聊天记录<a class="heading-anchor" href="#sec-1" aria-label="Link to 记忆不等于聊天记录">#</a></h2>
-<p>最粗糙的记忆方式是把历史对话全部塞回上下文。但这很快会遇到长度、噪声和漂移问题。更合理的做法是把记忆分层：</p>
-<ul><li>Episodic memory：发生过什么，保留事件和上下文。</li><li>Semantic memory：抽象出长期稳定的事实和概念。</li><li>Procedural memory：沉淀可复用的流程、策略和工具调用方式。</li><li>Reflective memory：从成功和失败中总结原则。</li><li>Graph memory：用实体和关系组织记忆，支持路径检索和结构推理。</li></ul>
-<p>不同论文的命名不完全一样，但核心问题类似：如何从原始交互中提取、压缩、更新和检索记忆。</p>
-<h2 id="sec-2">从 RAG 到 Memory<a class="heading-anchor" href="#sec-2" aria-label="Link to 从 RAG 到 Memory">#</a></h2>
-<p>RAG 更像“外部知识检索”，Memory 更像“系统自身经验的持续组织”。两者有重叠，但关注点不同：</p>
-<ul><li>RAG 通常面向静态知识库，目标是找对证据。</li><li>Memory 面向动态交互历史，目标是形成可复用经验。</li><li>RAG 的单位常常是文档块，Memory 的单位更可能是事件、实体、策略、偏好或关系。</li></ul>
-<p>因此，从 RAG 走向 Memory，核心变化是：知识不再只是被检索，而是会被系统持续写入、合并、遗忘和修正。</p>
-<h2 id="sec-3">为什么图适合做 Agent Memory<a class="heading-anchor" href="#sec-3" aria-label="Link to 为什么图适合做 Agent Memory">#</a></h2>
-<p>图记忆的优势在于可以表达关系：</p>
-<ul><li>人、任务、工具、文档、决策、错误、偏好都可以成为节点。</li><li>相似、依赖、因果、引用、属于、冲突都可以成为边。</li><li>检索不再只靠向量相似度，还可以沿着结构路径扩展。</li></ul>
-<p>但图也有成本。全局乱连会导致复杂度爆炸，错误边会污染推理，Schema 太死会影响泛化。因此图记忆系统需要先限定场景，再设计最小可用结构。</p>
-<h2 id="sec-4">招聘场景中的 Graph-Based Memory<a class="heading-anchor" href="#sec-4" aria-label="Link to 招聘场景中的 Graph-Based Memory">#</a></h2>
-<p><code>competition/</code> 的项目把图记忆落到招聘流程中。系统不是一个简单的简历分类器，而是把招聘过程中的候选人、岗位、特征、历史决策和相似关系组织起来。</p>
-<p>核心图结构大致是：</p>
-<ul><li>JobRole：岗位节点。</li><li>Candidate：候选人节点。</li><li>FeatureNode：技能、经验、风险、能力等结构化特征。</li><li>Candidate-Candidate edge：同岗位候选人相似边。</li><li>GraphProjectionMemory：基于邻居历史决策计算出的图投影先验。</li><li>DecisionMemory：历史标签和人工决策记录。</li></ul>
-<p>最关键的设计不是“用了图”，而是只在同岗位内部建候选人相似图。这样既符合业务逻辑，也避免全局图边数失控。</p>
-<h2 id="sec-5">Python 算结构，LLM 做解释<a class="heading-anchor" href="#sec-5" aria-label="Link to Python 算结构，LLM 做解释">#</a></h2>
-<p>这个项目里我最喜欢的一条原则是：</p>
-<blockquote class="note-quote"><p>Python 做确定性结构计算，LLM 做解释。</p></blockquote>
-<p>图投影不应该让 LLM 自己拍脑袋判断。更稳的方式是先用 Python 聚合邻居数量、邻居 select/reject 分布、岗位先验、边权平衡等信号，得到 <code>graph_score</code>、<code>projection_label</code> 和 <code>projection_confidence</code>。然后 LLM 读取这些结构化信号，生成自然语言解释。</p>
-<p>这样做有几个好处：</p>
-<ul><li>可复现：同样输入得到同样结构分数。</li><li>可审计：每个分数都有来源。</li><li>可替换：后续可以接 GNN、reranker 或新的 projection 策略。</li><li>更安全：LLM 不直接拥有最终决策权。</li></ul>
-<h2 id="sec-6">HireLoop：把 Agent 系统接进真实流程<a class="heading-anchor" href="#sec-6" aria-label="Link to HireLoop：把 Agent 系统接进真实流程">#</a></h2>
-<p><code>bytedance/</code> 里的 HireLoop 更进一步，把图记忆和飞书 Base、状态机、人类确认、审计日志接起来。</p>
-<p>它的 7-Agent 虚拟组织包括：</p>
-<ul><li>HR Coordinator</li><li>Resume Intake</li><li>Resume Extraction</li><li>Graph Builder</li><li>Screening Reviewer</li><li>Interview Kit</li><li>Analytics</li></ul>
-<p>系统状态从 <code>new</code> 到 <code>decision_pending</code> 可以由 Agent 推进，但 <code>offer</code> / <code>rejected</code> 必须由人类确认。这一点很重要：招聘是高风险场景，Agent 的角色应该是证据整理和流程辅助，而不是自动录用或淘汰。</p>
-<h2 id="sec-7">可复用的系统原则<a class="heading-anchor" href="#sec-7" aria-label="Link to 可复用的系统原则">#</a></h2>
-<p>从这批材料里，我沉淀出几条可复用原则：</p>
-<ol><li>先定义业务对象，再定义记忆结构。不要为了做图而做图。</li><li>所有派生产物保留源 ID，方便回溯。</li><li>结构计算和语言解释分离。</li><li>长任务必须支持 checkpoint、resume、retry。</li><li>LLM 抽取结果要做标准化，否则 feature node 会膨胀。</li><li>高风险决策必须有人类最终确认。</li><li>评估不只看模型输出，还要看图质量、检索质量和审计链完整性。</li></ol>
-<p>Agent Memory 的难点不是把东西存下来，而是决定哪些东西值得存、存成什么结构、以后如何取出来，并且在错误发生时能定位和修正。</p>
+        <p>做 Agent 时最容易走弯路的地方，是把“记忆”理解成“把历史对话不断往 context window 里塞”。上下文一长，注意力稀释、噪声累积、早期错误结论反过来污染后续推理——这些问题在多轮交互里很快就会爆发。</p>
+<p>真正棘手的问题从来不是“怎么存下来”，而是<strong>哪些经验值得跨任务保留、它们之间是什么关系、以及当某条记忆错了时能不能定位并修正</strong>。</p>
+<h2 id="sec-1">记忆分层与 RAG 的边界<a class="heading-anchor" href="#sec-1" aria-label="Link to 记忆分层与 RAG 的边界">#</a></h2>
+<p>把“检索增强生成（RAG）”和“Agent Memory”放在一起看，两者的核心差异不在存储介质，而在知识是否随交互持续演化：</p>
+<ul><li><strong>RAG 面向相对静态的外部语料</strong>，核心指标是查得准不准、证据够不够全，检索单元通常是文本 chunk 或文档节点；</li><li><strong>Memory 面向动态演化的交互历史</strong>，需要持续经历写入、合并、冲突消解甚至遗忘，检索单元往往是事件（Episodic）、长期事实（Semantic）、可复用工具策略（Procedural）以及从失败里提炼出的反思（Reflective）。</li></ul>
+<p>在多步任务里，把<strong>“外部检索到的客观证据”</strong>和<strong>“Agent 自己推出来的中间结论”</strong>混在同一个上下文缓冲里非常危险——一旦某步推导歪了，后续检索和生成就会顺着错误前提越走越远。把两类记忆拆开持久化，是后面做可审计、可回溯系统的前提。</p>
+<h2 id="sec-2">为什么引入图结构，又为什么不能“全局乱连”<a class="heading-anchor" href="#sec-2" aria-label="Link to 为什么引入图结构，又为什么不能“全局乱连”">#</a></h2>
+<p>图结构之所以适合组织复杂记忆，是因为真实任务里的主体从来不是孤立文本：候选人、岗位、工具调用、文档证据、历史裁决、失败原因之间天然存在<strong>归属、因果、依赖与相似边</strong>。沿着图路径做多跳扩展，往往能找回单纯靠向量余弦相似度漏掉的结构关联。</p>
+<p>但图也有很高的工程代价。如果在整个历史库上无差别建全连接相似边，图很快会退化成一团高噪稠密网，不仅检索复杂度爆炸，错误的边还会顺着多跳传播污染推理。</p>
+<p>在之前搭建招聘场景的图记忆原型时，最有效的一个约束反而是<strong>做减法</strong>：只在<strong>同一个岗位内部</strong>构建 <code>Candidate–Candidate</code> 相似边，把 <code>JobRole</code>、<code>Candidate</code>、<code>FeatureNode</code>（技能/风险/经验抽取）和 <code>DecisionMemory</code>（历史筛选标签）限定在局部子图里。局部化之后，邻居对比立刻符合真实筛选语义，图规模也可控得多。</p>
+<h2 id="sec-3">一条核心工程原则：计算归确定性代码，解释归 LLM<a class="heading-anchor" href="#sec-3" aria-label="Link to 一条核心工程原则：计算归确定性代码，解释归 LLM">#</a></h2>
+<blockquote class="note-quote"><p>Python 做确定性结构计算，LLM 只负责语义抽取与自然语言解释。</p></blockquote>
+<p>在基于图记忆做候选人辅助评估时，我们刻意没有让 LLM 直接读原始邻接表去“拍脑袋打分”。更稳的分层是：</p>
+<ol><li><strong>先用确定性代码算结构信号</strong>：在局部图上聚合邻居数量、邻居历史通过/淘汰分布、岗位基准先验与边权衰减，算出可复现的 <code>graph_score</code>、<code>projection_label</code> 和 <code>projection_confidence</code>；</li><li><strong>再让 LLM 基于结构化信号生成解释</strong>：模型读到的是已经算清楚的证据摘要与分数来源，而不是一锅杂乱的原始文本；</li><li><strong>高风险节点保留人类闸门</strong>：状态流转由多角色 Agent 协作推进到 <code>decision_pending</code>，但最终录用或淘汰必须经由人类显式确认后才能写回真实业务表，所有操作留存审计日志与幂等凭证。</li></ol>
+<p>这样做最大的好处是<strong>可调试、可审计、可替换</strong>——今天结构层是规则加权图投影，明天随时可以替换成 GNN 或 learned reranker，而外层业务边界与安全护栏完全不用推倒重来。</p>
       </article>
 
       <nav class="article-pager reveal" aria-label="More notes">
         <a class="pager-card prev" href="../self-rag-self-reflection-notes/"><span class="pager-dir">← Previous</span><strong>Self-RAG 重读：按需检索、Reflection Tokens 与全局纠错的边界</strong></a>
-        <a class="pager-card next" href="../ai-video-storage-research/"><span class="pager-dir">Next →</span><strong>AI 视频存储系统调研：从 CCTV 到城市级视觉智能</strong></a>
+        <a class="pager-card next" href="../ai-video-storage-research/"><span class="pager-dir">Next →</span><strong>AI 视频存储系统调研：从录像留存到城市级视觉数据底座</strong></a>
       </nav>
 
       <footer class="site-footer notes-footer"><p>© 2026 Shiwei Liu <span>·</span> Research Notes</p><a href="../">All Notes <span aria-hidden="true">→</span></a></footer>
@@ -112,13 +93,9 @@
     <aside class="article-toc" aria-label="Table of contents">
       <div class="toc-label">ON THIS PAGE</div>
       <nav class="toc-nav">
-        <a href="#sec-1" class="toc-link level-2">记忆不等于聊天记录</a>
-          <a href="#sec-2" class="toc-link level-2">从 RAG 到 Memory</a>
-          <a href="#sec-3" class="toc-link level-2">为什么图适合做 Agent Memory</a>
-          <a href="#sec-4" class="toc-link level-2">招聘场景中的 Graph-Based Memory</a>
-          <a href="#sec-5" class="toc-link level-2">Python 算结构，LLM 做解释</a>
-          <a href="#sec-6" class="toc-link level-2">HireLoop：把 Agent 系统接进真实流程</a>
-          <a href="#sec-7" class="toc-link level-2">可复用的系统原则</a>
+        <a href="#sec-1" class="toc-link level-2">记忆分层与 RAG 的边界</a>
+          <a href="#sec-2" class="toc-link level-2">为什么引入图结构，又为什么不能“全局乱连”</a>
+          <a href="#sec-3" class="toc-link level-2">一条核心工程原则：计算归确定性代码，解释归 LLM</a>
         <span class="toc-indicator" aria-hidden="true"></span>
       </nav>
       <div class="toc-actions">

@@ -4,11 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
-  <title>LLM Systems 学习路线：从 MiniTorch 到 RLHF · Shiwei Liu</title>
-  <meta name="description" content="如果只停留在 API 调用层，大模型很像一个黑盒服务：传 prompt，等返回。但 LLM Systems 学习的价值在于把这个黑盒拆开：自动微分怎么跑、CUDA kernel 怎么写、Tr…">
+  <title>LLM Systems 全栈拆解：从 Autograd、CUDA Kernel 到 SGLang 与 RLHF · Shiwei Liu</title>
+  <meta name="description" content="把大模型从黑盒 API 一层层剥开：亲手实现自动微分、CUDA kernel、Transformer、流水线并行，再到 SGLang 推理缓存与 RLHF 对齐的系统认知地图。">
   <meta name="author" content="Shiwei Liu">
-  <meta property="og:title" content="LLM Systems 学习路线：从 MiniTorch 到 RLHF · Shiwei Liu">
-  <meta property="og:description" content="如果只停留在 API 调用层，大模型很像一个黑盒服务：传 prompt，等返回。但 LLM Systems 学习的价值在于把这个黑盒拆开：自动微分怎么跑、CUDA kernel 怎么写、Tr…">
+  <meta property="og:title" content="LLM Systems 全栈拆解：从 Autograd、CUDA Kernel 到 SGLang 与 RLHF · Shiwei Liu">
+  <meta property="og:description" content="把大模型从黑盒 API 一层层剥开：亲手实现自动微分、CUDA kernel、Transformer、流水线并行，再到 SGLang 推理缓存与 RLHF 对齐的系统认知地图。">
   <meta property="og:type" content="article">
   <meta property="og:url" content="https://swl142857.github.io/introduction/notes/llm-systems-learning-roadmap/">
   <link rel="canonical" href="https://swl142857.github.io/introduction/notes/llm-systems-learning-roadmap/">
@@ -37,7 +37,7 @@
   <header class="site-header">
     <div class="header-inner">
       <a class="wordmark" href="../../" aria-label="Shiwei Liu, homepage"><img class="wordmark-avatar" src="../../assets/new-avatar.jpeg" alt="" width="34" height="34"><span>Shiwei Liu<span class="wordmark-note"> / notes</span></span></a>
-      <span class="header-article-title" aria-hidden="true">LLM Systems 学习路线：从 MiniTorch 到 RLHF</span>
+      <span class="header-article-title" aria-hidden="true">LLM Systems 全栈拆解：从 Autograd、CUDA Kernel 到 SGLang 与 RLHF</span>
       <div class="header-actions">
         <nav class="main-nav" id="main-nav" aria-label="Main navigation">
           <a href="../">All Notes</a>
@@ -60,52 +60,34 @@
           <time datetime="2026-06-17">Jun 17, 2026</time>
           <span>3 min read</span>
         </div>
-        <h1>LLM Systems 学习路线：从 MiniTorch 到 RLHF</h1>
-        <div class="article-tags"><span>LLM Systems</span><span>CUDA</span><span>Distributed Training</span><span>RLHF</span></div>
+        <h1>LLM Systems 全栈拆解：从 Autograd、CUDA Kernel 到 SGLang 与 RLHF</h1>
+        <div class="article-tags"><span>LLM Systems</span><span>CUDA</span><span>Distributed Training</span><span>SGLang</span></div>
       </header>
 
       <article class="article-body reveal">
-        <p>如果只停留在 API 调用层，大模型很像一个黑盒服务：传 prompt，等返回。但 LLM Systems 学习的价值在于把这个黑盒拆开：自动微分怎么跑、CUDA kernel 怎么写、Transformer 怎么实现、分布式训练怎么切、推理系统怎么缓存、RLHF 怎么组织。</p>
-<p>这条学习路线从 MiniTorch 出发，经过 CUDA、Transformer、分布式训练与高性能推理，最后抵达 RLHF。它的意义不是把课程逐一完成，而是理解一个模型从张量运算到在线服务经历了哪些系统层。</p>
-<h2 id="sec-1">第一层：自动微分和张量框架<a class="heading-anchor" href="#sec-1" aria-label="Link to 第一层：自动微分和张量框架">#</a></h2>
-<p><code>cmu11868/hw1</code> 从 MiniTorch 开始，任务是实现自动微分、简单神经网络和训练流程。这里最重要的不是写一个玩具框架，而是理解现代深度学习框架的基本抽象：</p>
-<ul><li>Variable / Tensor 如何构成计算图。</li><li>topological sort 如何保证反向传播顺序。</li><li>backpropagate 如何沿图累计梯度。</li><li>梯度为什么要初始化和清零。</li></ul>
-<p>很多后续 bug 都会回到这里。比如梯度初始化不正确，可能在更复杂的 Transformer 作业中表现成完全不相关的 backward 测试失败。</p>
-<h2 id="sec-2">第二层：CUDA 和 GPU kernel<a class="heading-anchor" href="#sec-2" aria-label="Link to 第二层：CUDA 和 GPU kernel">#</a></h2>
-<p><code>cmu11868/hw2</code> 进入 CUDA 编程：map、zip、reduce、矩阵乘法和 Python 后端集成。</p>
-<p>这一层训练的是硬件意识：</p>
-<ul><li>thread/block/grid 的维度如何设计。</li><li>tensor shape 和 memory layout 如何影响 kernel。</li><li>batch 维度、m/p 维度写错会造成什么后果。</li><li>CPU/GPU 数据移动为什么昂贵。</li></ul>
-<p>LLM 系统里很多性能问题，本质上不是“模型不够聪明”，而是 kernel、显存访问和调度没处理好。</p>
-<h2 id="sec-3">第三层：Transformer 架构<a class="heading-anchor" href="#sec-3" aria-label="Link to 第三层：Transformer 架构">#</a></h2>
-<p><code>cmu11868/hw3</code> 把 MiniTorch 扩展到 decoder-only Transformer，并在机器翻译任务上训练和 benchmark。</p>
-<p>这一层需要把以下模块真正串起来：</p>
-<ul><li>token embedding 和 position embedding</li><li>causal self-attention</li><li>MLP</li><li>residual connection</li><li>layer norm</li><li>cross entropy</li><li>autoregressive decoding</li></ul>
-<p>手写 Transformer 的价值是看见每个张量维度如何流动。读论文时，很多公式很优雅；写代码时，很多错误都来自 shape、mask 和数值稳定性。</p>
-<h2 id="sec-4">第四层：分布式训练<a class="heading-anchor" href="#sec-4" aria-label="Link to 第四层：分布式训练">#</a></h2>
-<p><code>cmu11868/hw5</code> 覆盖 data parallel 和 pipeline parallel。</p>
-<p>分布式训练的基本矛盾是：模型越来越大，单卡放不下；数据越来越多，单机跑太慢。常见切法包括：</p>
-<ul><li>Data Parallel：复制模型，切数据，聚合梯度。</li><li>Pipeline Parallel：按层切模型，微批次流水执行。</li><li>Tensor Parallel：切矩阵计算。</li><li>ZeRO：切 optimizer state、gradient 和 parameter。</li></ul>
-<p>学习时最需要注意的是通信成本。并行不是免费加速，all-reduce、stage bubble、显存碎片和负载不均都会吞掉收益。</p>
-<h2 id="sec-5">第五层：高效训练与推理<a class="heading-anchor" href="#sec-5" aria-label="Link to 第五层：高效训练与推理">#</a></h2>
-<p><code>cmu11868/hw6</code> 涉及 DeepSpeed ZeRO、LoRA 和 SGLang。</p>
-<p>LoRA 的思路是冻结大部分原模型参数，只训练低秩增量，从而降低显存和训练成本。ZeRO 则从优化器状态、梯度和参数切分入手，让多卡共同承载训练状态。</p>
-<p>SGLang 代表推理系统侧的优化：RadixAttention 复用 KV cache，cache-aware scheduling 提高前缀命中率，constrained decoding 用压缩 FSM 加速结构化输出。</p>
-<p>这说明训练和推理是两套不同的系统问题：</p>
-<ul><li>训练关注吞吐、显存、梯度、优化器和并行策略。</li><li>推理关注延迟、吞吐、KV cache、调度、batching 和输出约束。</li></ul>
-<h2 id="sec-6">第六层：RLHF 与 LLM 后训练<a class="heading-anchor" href="#sec-6" aria-label="Link to 第六层：RLHF 与 LLM 后训练">#</a></h2>
-<p><code>cmu11868/hw7</code> 和 <code>RL-notes/</code> 把路线推进到 RLHF、PPO、reward model 和 VERL。</p>
-<p>RLHF 的核心链路可以写成：</p>
-<ol><li>收集偏好数据。</li><li>训练 reward model。</li><li>用 PPO 等方法优化 policy。</li><li>评估 helpfulness、harmlessness 和任务表现。</li></ol>
-<p>这和传统监督学习有明显不同：数据不是固定答案，而是偏好；优化目标不是纯交叉熵，而是奖励、KL 约束和策略稳定性之间的平衡。</p>
-<h2 id="sec-7">我的学习顺序建议<a class="heading-anchor" href="#sec-7" aria-label="Link to 我的学习顺序建议">#</a></h2>
-<p>如果重新组织这条学习线，我会按这个顺序：</p>
-<ol><li>自动微分和 MiniTorch：理解框架底座。</li><li>CUDA kernel：建立硬件和并行计算直觉。</li><li>Transformer：把模型结构写清楚。</li><li>分布式训练：理解大模型为什么需要系统工程。</li><li>推理系统：理解服务端瓶颈和 cache 复用。</li><li>RLHF / Agentic RL：理解模型如何从预测走向决策。</li></ol>
-<p>这条路线的目标不是成为每一层的专家，而是建立跨层判断：一个 LLM 应用慢、贵、不稳定、不可控时，问题可能出现在数据、模型、训练、推理、调度、评估或产品状态机的任意一层。</p>
+        <p>如果平时只调用 API，大模型很容易被当成一个“输进 prompt、吐出文字”的黑盒服务。但只要真正做过模型训练或 agent 推理部署，就会发现系统瓶颈往往不在模型参数量本身，而藏在张量布局、显存调度、通信气泡和解码引擎里。</p>
+<p>把整条 LLM Systems 技术栈从底向上完整撸一遍之后，我习惯把它拆成六个咬合在一起的系统层：</p>
+<h2 id="sec-1">1. 计算图与自动微分底座（MiniTorch）<a class="heading-anchor" href="#sec-1" aria-label="Link to 计算图与自动微分底座（MiniTorch）">#</a></h2>
+<p>自己从零写一遍自动微分引擎，最大的收获是看清现代框架在干什么：<code>Tensor</code> / <code>Variable</code> 如何动态搭起计算图，反向传播如何严格依赖拓扑排序（topological sort）累计梯度，以及为什么一个不起眼的梯度未清零或 broadcast 维度错误，会在上层网络里表现为完全莫名其妙的数值发散。</p>
+<h2 id="sec-2">2. 硬件意识与 CUDA Kernel<a class="heading-anchor" href="#sec-2" aria-label="Link to 硬件意识与 CUDA Kernel">#</a></h2>
+<p>走到 CUDA 层，算子不再是 <code>a @ b</code> 一行 Python，而成了 thread / block / grid 的三维映射和 shared memory 访问模式。哪怕只是写好一个带 tiling 的矩阵乘法和 reduction kernel，也会立刻明白为什么 <strong>memory-bound 算子往往比 compute-bound 更致命</strong>，以及为什么无意义的 CPU-GPU 拷贝会瞬间吞掉所有加速收益。</p>
+<h2 id="sec-3">3. 从零写通 Decoder-Only Transformer<a class="heading-anchor" href="#sec-3" aria-label="Link to 从零写通 Decoder-Only Transformer">#</a></h2>
+<p>论文里的 Attention 公式只有一行，但把 Token/Position Embedding、RoPE/Causal Mask、LayerNorm、SwiGLU MLP、Residual 和自回归 KV 解码全部手写拼起来跑通基准，才会对每个张量的 shape 流动与 softmax 数值稳定性建立肌肉记忆——以后排查训练 loss 尖峰或推理精度对齐问题时，心里立刻有底。</p>
+<h2 id="sec-4">4. 分布式并行：算力与通信的博弈<a class="heading-anchor" href="#sec-4" aria-label="Link to 分布式并行：算力与通信的博弈">#</a></h2>
+<p>单卡放不下模型时，并行策略就开始接管一切：</p>
+<ul><li><strong>Data Parallel / ZeRO</strong>：从切数据聚合梯度，到把 Optimizer State、Gradient 和 Parameter 逐级拆散分摊显存；</li><li><strong>Pipeline Parallel</strong>：按层切分模型并靠 micro-batch 流水线隐藏气泡（stage bubble）；</li><li><strong>Tensor Parallel</strong>：在单层内部切分矩阵乘，以高频 <code>all-reduce</code> 通信换单卡显存。</li></ul>
+<p>分布式训练里没有免费的午餐——通信带宽、负载不均与显存碎片，随时会把理论加速比吃掉大半。</p>
+<h2 id="sec-5">5. 训练与推理的分野：LoRA、SGLang 与 KV Cache<a class="heading-anchor" href="#sec-5" aria-label="Link to 训练与推理的分野：LoRA、SGLang 与 KV Cache">#</a></h2>
+<p>到了高效微调和在线服务阶段，训练侧和推理侧关注的是两套完全不同的目标：</p>
+<ul><li><strong>训练侧（DeepSpeed ZeRO / LoRA）</strong> 核心压榨<strong>吞吐与状态显存</strong>；</li><li><strong>推理侧（如 SGLang / vLLM）</strong> 核心优化<strong>首字延迟（TTFT）、KV Cache 复用与调度效率</strong>。像 SGLang 的 RadixAttention 用前缀树跨请求复用共同的系统提示与多轮上下文 KV cache，再配合压缩有限状态机（FSM）做约束结构化解码，对多轮 Agent 与 JSON 输出场景提升极大。</li></ul>
+<h2 id="sec-6">6. Post-Training：从交叉熵走向决策反馈<a class="heading-anchor" href="#sec-6" aria-label="Link to Post-Training：从交叉熵走向决策反馈">#</a></h2>
+<p>最顶层是 RLHF、GRPO 与 Agentic RL。到这里，优化目标彻底离开了静态标签的交叉熵：模型面对的是偏好对比或环境验证信号，需要在<strong>探索奖励、KL 散度约束（防止策略崩塌）和 rollout 采样吞吐</strong>之间走钢丝。</p>
+<p>建立这套跨层认知的最大意义在于：<strong>当一个 LLM Agent 应用变慢、变贵或者训崩时，你能迅速判断病根究竟落在 CUDA kernel、通信调度、KV cache 命中率、还是上层的奖励信号设计上。</strong></p>
       </article>
 
       <nav class="article-pager reveal" aria-label="More notes">
-        <a class="pager-card prev" href="../engineering-project-retrospective/"><span class="pager-dir">← Previous</span><strong>工程项目复盘：从 Demo 到可审计系统</strong></a>
-        <a class="pager-card next" href="../ml-courses-to-research-foundation/"><span class="pager-dir">Next →</span><strong>从机器学习课程到科研底座：我的基础能力路线</strong></a>
+        <a class="pager-card prev" href="../engineering-project-retrospective/"><span class="pager-dir">← Previous</span><strong>把 AI Demo 变成可审计系统：几次 Agent 工程实践复盘</strong></a>
+        <a class="pager-card next" href="../rag-graphrag-research-notes/"><span class="pager-dir">Next →</span><strong>从 Naive RAG 到结构化多跳推理：LoCoRAG 与 GraphRAG 的工程思考</strong></a>
       </nav>
 
       <footer class="site-footer notes-footer"><p>© 2026 Shiwei Liu <span>·</span> Research Notes</p><a href="../">All Notes <span aria-hidden="true">→</span></a></footer>
@@ -114,13 +96,12 @@
     <aside class="article-toc" aria-label="Table of contents">
       <div class="toc-label">ON THIS PAGE</div>
       <nav class="toc-nav">
-        <a href="#sec-1" class="toc-link level-2">第一层：自动微分和张量框架</a>
-          <a href="#sec-2" class="toc-link level-2">第二层：CUDA 和 GPU kernel</a>
-          <a href="#sec-3" class="toc-link level-2">第三层：Transformer 架构</a>
-          <a href="#sec-4" class="toc-link level-2">第四层：分布式训练</a>
-          <a href="#sec-5" class="toc-link level-2">第五层：高效训练与推理</a>
-          <a href="#sec-6" class="toc-link level-2">第六层：RLHF 与 LLM 后训练</a>
-          <a href="#sec-7" class="toc-link level-2">我的学习顺序建议</a>
+        <a href="#sec-1" class="toc-link level-2">计算图与自动微分底座（MiniTorch）</a>
+          <a href="#sec-2" class="toc-link level-2">硬件意识与 CUDA Kernel</a>
+          <a href="#sec-3" class="toc-link level-2">从零写通 Decoder-Only Transformer</a>
+          <a href="#sec-4" class="toc-link level-2">分布式并行：算力与通信的博弈</a>
+          <a href="#sec-5" class="toc-link level-2">训练与推理的分野：LoRA、SGLang 与 KV Cache</a>
+          <a href="#sec-6" class="toc-link level-2">Post-Training：从交叉熵走向决策反馈</a>
         <span class="toc-indicator" aria-hidden="true"></span>
       </nav>
       <div class="toc-actions">

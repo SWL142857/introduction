@@ -4,11 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
-  <title>工程项目复盘：从 Demo 到可审计系统 · Shiwei Liu</title>
-  <meta name="description" content="招聘 Agent、图记忆 RAG、文献挖掘、交互式工具和数据系统看起来相差很远，但它们在工程上会遇到同一个问题：一个 Demo 如何变成可审计、可复现、可交接的系统？">
+  <title>把 AI Demo 变成可审计系统：几次 Agent 工程实践复盘 · Shiwei Liu</title>
+  <meta name="description" content="一次漂亮的对话演示不代表系统可交付。复盘多智能体招聘流、图记忆原型与可复现数据挖掘里的状态边界、确认闸门与失败恢复设计。">
   <meta name="author" content="Shiwei Liu">
-  <meta property="og:title" content="工程项目复盘：从 Demo 到可审计系统 · Shiwei Liu">
-  <meta property="og:description" content="招聘 Agent、图记忆 RAG、文献挖掘、交互式工具和数据系统看起来相差很远，但它们在工程上会遇到同一个问题：一个 Demo 如何变成可审计、可复现、可交接的系统？">
+  <meta property="og:title" content="把 AI Demo 变成可审计系统：几次 Agent 工程实践复盘 · Shiwei Liu">
+  <meta property="og:description" content="一次漂亮的对话演示不代表系统可交付。复盘多智能体招聘流、图记忆原型与可复现数据挖掘里的状态边界、确认闸门与失败恢复设计。">
   <meta property="og:type" content="article">
   <meta property="og:url" content="https://swl142857.github.io/introduction/notes/engineering-project-retrospective/">
   <link rel="canonical" href="https://swl142857.github.io/introduction/notes/engineering-project-retrospective/">
@@ -37,7 +37,7 @@
   <header class="site-header">
     <div class="header-inner">
       <a class="wordmark" href="../../" aria-label="Shiwei Liu, homepage"><img class="wordmark-avatar" src="../../assets/new-avatar.jpeg" alt="" width="34" height="34"><span>Shiwei Liu<span class="wordmark-note"> / notes</span></span></a>
-      <span class="header-article-title" aria-hidden="true">工程项目复盘：从 Demo 到可审计系统</span>
+      <span class="header-article-title" aria-hidden="true">把 AI Demo 变成可审计系统：几次 Agent 工程实践复盘</span>
       <div class="header-actions">
         <nav class="main-nav" id="main-nav" aria-label="Main navigation">
           <a href="../">All Notes</a>
@@ -58,49 +58,31 @@
         <div class="article-meta">
           <span class="writing-cat">SYSTEMS</span>
           <time datetime="2026-06-17">Jun 17, 2026</time>
-          <span>3 min read</span>
+          <span>2 min read</span>
         </div>
-        <h1>工程项目复盘：从 Demo 到可审计系统</h1>
-        <div class="article-tags"><span>Project</span><span>Agent Workflow</span><span>Reproducibility</span><span>Product Engineering</span></div>
+        <h1>把 AI Demo 变成可审计系统：几次 Agent 工程实践复盘</h1>
+        <div class="article-tags"><span>Agent Workflow</span><span>Reproducibility</span><span>Auditability</span><span>Product Engineering</span></div>
       </header>
 
       <article class="article-body reveal">
-        <p>招聘 Agent、图记忆 RAG、文献挖掘、交互式工具和数据系统看起来相差很远，但它们在工程上会遇到同一个问题：一个 Demo 如何变成可审计、可复现、可交接的系统？</p>
-<p>把这些项目放在一起复盘后，我发现真正拉开差距的往往不是模型本身，而是状态、边界、失败处理和验证方式。</p>
-<h2 id="sec-1">Demo 的价值和局限<a class="heading-anchor" href="#sec-1" aria-label="Link to Demo 的价值和局限">#</a></h2>
-<p>Demo 的价值是快速证明一件事能跑通。但 Demo 通常有几个隐患：</p>
-<ul><li>输入样本太少。</li><li>成功路径被硬编码。</li><li>失败状态没有处理。</li><li>数据无法追溯。</li><li>写入操作没有保护。</li><li>评估只靠观感。</li></ul>
-<p>AI 项目尤其容易被 demo 欺骗。一次漂亮回答不代表系统稳定，一次成功调用不代表流程可交付。</p>
-<h2 id="sec-2">可交付系统需要哪些层<a class="heading-anchor" href="#sec-2" aria-label="Link to 可交付系统需要哪些层">#</a></h2>
-<p>从这些项目里，我总结出一个最小闭环：</p>
-<ol><li>数据层：输入、输出、中间产物、ID、版本和存储位置清楚。</li><li>流程层：每一步的前置条件、后置状态和失败处理清楚。</li><li>模型层：LLM、embedding、rerank、GNN 等组件职责清楚。</li><li>工具层：脚本、CLI、API、runbook 能重复执行。</li><li>审计层：日志、Agent Runs、决策依据、人工确认记录齐全。</li><li>安全层：写入白名单、confirm、scope guard、redaction。</li><li>评估层：指标、样本、错误类型和回归检查稳定。</li></ol>
-<p>一个项目如果缺少这些层，往往还能演示，但很难交接。</p>
-<h2 id="sec-3">招聘 Agent 的系统化经验<a class="heading-anchor" href="#sec-3" aria-label="Link to 招聘 Agent 的系统化经验">#</a></h2>
-<p>此前参与的 HireLoop 是最典型的工程闭环项目。它不是一个“自动筛简历”的黑盒，而是基于飞书 Base 的招聘运营辅助系统。</p>
-<p>它有几个值得复用的设计：</p>
-<ul><li>7-Agent 虚拟组织分工明确。</li><li>业务状态机限定 Agent 只能推进到 <code>decision_pending</code>。</li><li><code>offer</code> / <code>rejected</code> 必须由人类确认。</li><li>写回真实 Base 需要双确认和 planNonce，防止 TOCTOU 问题。</li><li>Agent Runs 记录审计信息，但不记录完整思维链或简历原文。</li><li>Graph RAG 只提供结构化摘要，不把 raw evidence 直接塞进 provider prompt。</li></ul>
-<p>这说明高风险 AI 系统不是“模型越自动越好”，而是要把边界画清楚。</p>
-<h2 id="sec-4">图记忆比赛项目的推进节奏<a class="heading-anchor" href="#sec-4" aria-label="Link to 图记忆比赛项目的推进节奏">#</a></h2>
-<p><code>competition/</code> 的周期总结记录了一个从模糊想法到工程原型的过程：</p>
-<ul><li>第一阶段先收敛方向：招聘场景、岗位内局部图、Graph-RAG first。</li><li>第二阶段打通工程闭环：LLM 抽取、画像落表、embedding 建边、projection、Reviewer/Search RAG。</li><li>第三阶段扩大规模：从 1000+ 到 3000，再到 6000+ 候选人快照。</li></ul>
-<p>这个节奏很值得复用：先收敛系统主线，再扩规模，再加模型增强。否则一开始就同时做全局图、GNN、图数据库、飞书自动化和复杂 Agent，很容易散掉。</p>
-<h2 id="sec-5">文献挖掘项目的可复现经验<a class="heading-anchor" href="#sec-5" aria-label="Link to 文献挖掘项目的可复现经验">#</a></h2>
-<p><code>project/</code> 和 <code>reproductive-ai-mining-assignment/</code> 的核心价值是可复现。它们把“搜论文”拆成白名单、召回、合并、规则筛选、大模型复核和导出报告，每一步都有脚本和中间文件。</p>
-<p>这类任务最怕最终只有一个 CSV。可复现项目应该回答：</p>
-<ul><li>数据从哪里来？</li><li>为什么这些候选被召回？</li><li>为什么这些候选被排除？</li><li>规则和 LLM 分别做了什么？</li><li>如果明天重跑，会得到什么差异？</li></ul>
-<h2 id="sec-6">工具化项目的启发<a class="heading-anchor" href="#sec-6" aria-label="Link to 工具化项目的启发">#</a></h2>
-<p><code>guizang-ppt-skill-main/</code> 和 <code>vibe-vibe-main/</code> 更偏工具与方法论。它们提醒我：好的工具不只是代码，还包括使用约束、模板、参考、检查清单和输出规范。</p>
-<p>比如一个 PPT skill 如果只有 HTML 模板是不够的，还需要：</p>
-<ul><li>主题风格约束。</li><li>版式组件。</li><li>图片提示词。</li><li>截图检查方法。</li><li>导出和验证流程。</li></ul>
-<p>工具的本质是把经验固化成可重复执行的流程。</p>
-<h2 id="sec-7">我会继续保留的工程习惯<a class="heading-anchor" href="#sec-7" aria-label="Link to 我会继续保留的工程习惯">#</a></h2>
-<ol><li>先写系统边界，再写功能。</li><li>所有长任务支持 checkpoint 和 resume。</li><li>所有派生数据保留源 ID。</li><li>LLM 输出尽量结构化，再进入下游。</li><li>写入真实系统默认关闭，执行前显式确认。</li><li>Demo seed 和真实数据路径分开。</li><li>用 runbook 描述端到端流程。</li><li>把失败路径当成一等公民。</li><li>不把高风险决策交给 Agent 自动完成。</li><li>把项目经验整理成文档、模板和脚本。</li></ol>
-<p>工程化不是把代码写复杂，而是让系统在输入变化、环境变化、人员交接和失败恢复时仍然可控。</p>
+        <p>做 AI 应用最容易掉进的陷阱，是被“一次漂亮的 Demo 演示”欺骗。Prompt 调顺了、接口跑通了一次、截图很好看，似乎项目就做完了；可一旦放进真实输入，数据缺失、中间状态丢失、模型乱调写接口、出错后不知道哪一步炸了——Demo 瞬间就会散架。</p>
+<p>回头复盘过去做过的几个系统——多智能体协同招聘流（HireLoop）、图记忆候选人评估原型、以及多源文献挖掘流水线——真正决定一个项目能不能从玩具变成“可交接、可审计系统”的，往往不是换了多强的模型，而是下面几条工程边界。</p>
+<h2 id="sec-1">1. 状态机与高风险写入闸门<a class="heading-anchor" href="#sec-1" aria-label="Link to 状态机与高风险写入闸门">#</a></h2>
+<p>在基于飞书 Base 构建的 7-Agent 协同招聘系统 <strong>HireLoop</strong> 里，我们从第一天就画死了一条红线：<strong>Agent 可以整理简历、构建候选人画像、生成面试包并推进状态到 <code>decision_pending</code>，但 <code>offer</code> 和 <code>rejected</code> 永远不能由模型自动写回。</strong></p>
+<ul><li>所有真实业务表的写入默认关闭，必须经过<strong>显式人工确认 + 一次性 <code>planNonce</code> 校验</strong>（避免并发或过期计划导致的 TOCTOU 错写）；</li><li>审计日志（Agent Runs）记录每次流转的触发者、输入输出摘要与依据来源 ID，同时严格脱敏，避免把完整思维链或敏感简历原文无节制落盘。</li></ul>
+<p>AI 在高风险流程里的定位应该是<strong>副驾驶与结构化证据整理者</strong>，而不是绕过人类审批的自动裁决器。</p>
+<h2 id="sec-2">2. 确定性计算与语言生成分离<a class="heading-anchor" href="#sec-2" aria-label="Link to 确定性计算与语言生成分离">#</a></h2>
+<p>在图记忆候选人评估和文献挖掘项目里，我都很坚持一条原则：<strong>凡是能用确定性代码算清的结构、统计指标和去重口径，绝不外包给 LLM 猜。</strong></p>
+<p>例如，文献筛选先由公开期刊白名单、固定时间窗和透明的正则/词表规则完成高召回粗筛，再按 DOI 优先做确定性去重；高成本的 LLM 只被放在最后一层做<strong>语义边界复核</strong>（比如判断标题带 AI 词汇的论文究竟是实证方法还是纯综述），并且强制把每次复核结果缓存落盘。这样即使明天重跑流水线，也能逐条解释“为什么某篇进来了、某篇被排掉了”。</p>
+<h2 id="sec-3">3. 把失败路径和断点续跑当成一等公民<a class="heading-anchor" href="#sec-3" aria-label="Link to 把失败路径和断点续跑当成一等公民">#</a></h2>
+<p>长程 Agent 和批量评测脚本最怕跑了两个小时后因为一次 API 超时全部白跑。好的工程底座应该满足：</p>
+<ul><li><strong>所有派生产物保留源 ID</strong>，出现异常数据能一路追溯回原始输入；</li><li><strong>长任务默认支持 checkpoint、resume 和幂等 retry</strong>；</li><li><strong>隔离 Demo seed 与真实数据路径</strong>，并在仓库里留下一份端到端可执行的 runbook，让接手的人不需要猜环境变量就能跑出一致结果。</li></ul>
+<p>工程化的本质从来不是把架构图画得越复杂越好，而是让系统在输入变脏、网络抖动、模型抽风的时候，依然处于人类<strong>可观测、可回滚、可追责</strong>的控制范围内。</p>
       </article>
 
       <nav class="article-pager reveal" aria-label="More notes">
-        <a class="pager-card prev" href="../data-mining-experiment-line/"><span class="pager-dir">← Previous</span><strong>数据挖掘实验线：从房价预测到合同审阅</strong></a>
-        <a class="pager-card next" href="../llm-systems-learning-roadmap/"><span class="pager-dir">Next →</span><strong>LLM Systems 学习路线：从 MiniTorch 到 RLHF</strong></a>
+        <a class="pager-card prev" href="../ai-video-storage-research/"><span class="pager-dir">← Previous</span><strong>AI 视频存储系统调研：从录像留存到城市级视觉数据底座</strong></a>
+        <a class="pager-card next" href="../llm-systems-learning-roadmap/"><span class="pager-dir">Next →</span><strong>LLM Systems 全栈拆解：从 Autograd、CUDA Kernel 到 SGLang 与 RLHF</strong></a>
       </nav>
 
       <footer class="site-footer notes-footer"><p>© 2026 Shiwei Liu <span>·</span> Research Notes</p><a href="../">All Notes <span aria-hidden="true">→</span></a></footer>
@@ -109,13 +91,9 @@
     <aside class="article-toc" aria-label="Table of contents">
       <div class="toc-label">ON THIS PAGE</div>
       <nav class="toc-nav">
-        <a href="#sec-1" class="toc-link level-2">Demo 的价值和局限</a>
-          <a href="#sec-2" class="toc-link level-2">可交付系统需要哪些层</a>
-          <a href="#sec-3" class="toc-link level-2">招聘 Agent 的系统化经验</a>
-          <a href="#sec-4" class="toc-link level-2">图记忆比赛项目的推进节奏</a>
-          <a href="#sec-5" class="toc-link level-2">文献挖掘项目的可复现经验</a>
-          <a href="#sec-6" class="toc-link level-2">工具化项目的启发</a>
-          <a href="#sec-7" class="toc-link level-2">我会继续保留的工程习惯</a>
+        <a href="#sec-1" class="toc-link level-2">状态机与高风险写入闸门</a>
+          <a href="#sec-2" class="toc-link level-2">确定性计算与语言生成分离</a>
+          <a href="#sec-3" class="toc-link level-2">把失败路径和断点续跑当成一等公民</a>
         <span class="toc-indicator" aria-hidden="true"></span>
       </nav>
       <div class="toc-actions">

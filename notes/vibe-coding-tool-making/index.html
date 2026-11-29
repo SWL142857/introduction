@@ -4,11 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
-  <title>Vibe Coding 与工具化表达：从想法到可交互作品 · Shiwei Liu</title>
-  <meta name="description" content="Vibe Coding 不是“让 AI 帮我写代码”这么简单。更准确地说，它是一种把模糊想法、需求文档、设计、实现、测试和视觉迭代压缩到同一条对话流里的工作方式。">
+  <title>交互式前端与 Agent Skill：把科研直觉做成可摸到的工具 · Shiwei Liu</title>
+  <meta name="description" content="从图神经网络消息传递可视化到可复用 Agent Skill 规范：当把实现细节交给对话迭代，决定作品上限的其实是审美判断与交互约束。">
   <meta name="author" content="Shiwei Liu">
-  <meta property="og:title" content="Vibe Coding 与工具化表达：从想法到可交互作品 · Shiwei Liu">
-  <meta property="og:description" content="Vibe Coding 不是“让 AI 帮我写代码”这么简单。更准确地说，它是一种把模糊想法、需求文档、设计、实现、测试和视觉迭代压缩到同一条对话流里的工作方式。">
+  <meta property="og:title" content="交互式前端与 Agent Skill：把科研直觉做成可摸到的工具 · Shiwei Liu">
+  <meta property="og:description" content="从图神经网络消息传递可视化到可复用 Agent Skill 规范：当把实现细节交给对话迭代，决定作品上限的其实是审美判断与交互约束。">
   <meta property="og:type" content="article">
   <meta property="og:url" content="https://swl142857.github.io/introduction/notes/vibe-coding-tool-making/">
   <link rel="canonical" href="https://swl142857.github.io/introduction/notes/vibe-coding-tool-making/">
@@ -37,7 +37,7 @@
   <header class="site-header">
     <div class="header-inner">
       <a class="wordmark" href="../../" aria-label="Shiwei Liu, homepage"><img class="wordmark-avatar" src="../../assets/new-avatar.jpeg" alt="" width="34" height="34"><span>Shiwei Liu<span class="wordmark-note"> / notes</span></span></a>
-      <span class="header-article-title" aria-hidden="true">Vibe Coding 与工具化表达：从想法到可交互作品</span>
+      <span class="header-article-title" aria-hidden="true">交互式前端与 Agent Skill：把科研直觉做成可摸到的工具</span>
       <div class="header-actions">
         <nav class="main-nav" id="main-nav" aria-label="Main navigation">
           <a href="../">All Notes</a>
@@ -58,44 +58,24 @@
         <div class="article-meta">
           <span class="writing-cat">SYSTEMS</span>
           <time datetime="2026-06-17">Jun 17, 2026</time>
-          <span>3 min read</span>
+          <span>2 min read</span>
         </div>
-        <h1>Vibe Coding 与工具化表达：从想法到可交互作品</h1>
-        <div class="article-tags"><span>Vibe Coding</span><span>Tool Making</span><span>Frontend</span><span>Design</span></div>
+        <h1>交互式前端与 Agent Skill：把科研直觉做成可摸到的工具</h1>
+        <div class="article-tags"><span>Interactive UI</span><span>Tool Making</span><span>Design Engineering</span><span>Agent Skills</span></div>
       </header>
 
       <article class="article-body reveal">
-        <p>Vibe Coding 不是“让 AI 帮我写代码”这么简单。更准确地说，它是一种把模糊想法、需求文档、设计、实现、测试和视觉迭代压缩到同一条对话流里的工作方式。</p>
-<p>从 GNN 可视化到网页演示 Skill，这些实践共同说明了一件事：Vibe Coding 的价值不只是更快地产生代码，而是让需求、审美判断和测试反馈以更高密度进入同一条迭代循环。</p>
-<h2 id="sec-1">一个例子：GNN 交互式可视化<a class="heading-anchor" href="#sec-1" aria-label="Link to 一个例子：GNN 交互式可视化">#</a></h2>
-<p>我之前做过一个图神经网络交互式教育工具。初始需求其实很简单：</p>
-<blockquote class="note-quote"><p>想做一个 GNN 可视化，能看到节点和边，可以悬停高亮，还能看到消息传递动画。</p></blockquote>
-<p>AI 把这句话转成更结构化的需求：</p>
-<ul><li>图结构渲染。</li><li>节点和边的交互高亮。</li><li>消息传递动画。</li><li>节点特征面板。</li><li>GNN 数学公式展示。</li><li>控制面板和状态切换。</li></ul>
-<p>技术栈是 React + TypeScript + Framer Motion + Tailwind CSS + SVG + Vitest。这个选择很合理：SVG 适合图结构，Framer Motion 适合消息粒子动画，TypeScript 让图数据结构更清楚。</p>
-<h2 id="sec-2">Vibe Coding 的核心不是快，而是迭代密度<a class="heading-anchor" href="#sec-2" aria-label="Link to Vibe Coding 的核心不是快，而是迭代密度">#</a></h2>
-<p>报告里最有代表性的不是某段代码，而是对话式迭代：</p>
-<ul><li>“节点太小了，能放大一点吗？”</li><li>“这些地方太丑了。”</li><li>“点都挤在一起了。”</li><li>“把 node feature 和 GNN Mathematics 分开变成 2 列。”</li></ul>
-<p>这些反馈很口语，但 AI 可以把它们映射到具体改动：节点半径、字体大小、力导向布局参数、面板拆分、公式排版、空间利用率。</p>
-<p>这就是 Vibe Coding 的真正价值：人的审美判断和任务目标可以快速进入代码循环，而不必每次都手写完整实现指令。</p>
-<h2 id="sec-3">从一次作品到可复用 Skill<a class="heading-anchor" href="#sec-3" aria-label="Link to 从一次作品到可复用 Skill">#</a></h2>
-<p>另一层实践则是把一次性的制作经验封装成可复用的 Skill（例如幻灯片演示生成工作流）。</p>
-<p>一个好的 Skill 不只是模板文件，还包括：</p>
-<ul><li>何时使用、何时不使用。</li><li>需求澄清问题。</li><li>风格选择规则。</li><li>主题色约束。</li><li>版式模板。</li><li>图片和截图处理约定。</li><li>验证清单。</li></ul>
-<p>这说明工具化表达的本质是把“隐性经验”变成可执行流程。比如做网页 PPT，不只是会写 HTML，而是知道什么时候选电子杂志风、什么时候选瑞士国际主义、图片该怎么命名、截图要不要重构、文字密度怎么控制。</p>
-<h2 id="sec-4">设计素材库的作用<a class="heading-anchor" href="#sec-4" aria-label="Link to 设计素材库的作用">#</a></h2>
-<p><code>awesome-design/</code> 和 <code>awesome-design-md-main/</code> 这类目录看起来像素材收集，但它们其实是审美训练集。做前端、PPT、产品页面或可视化工具时，最怕的是没有参照系。</p>
-<p>一个好的设计库可以帮助回答：</p>
-<ul><li>什么样的信息适合卡片，什么样的信息适合表格？</li><li>品牌页、工具页、数据页的视觉语言有什么差异？</li><li>如何从真实产品里学习间距、层级、对比和动线？</li><li>为什么有些界面看起来“像作品”，有些只是堆组件？</li></ul>
-<p>AI 能生成很多东西，但人需要有判断力。设计素材库就是训练判断力的方式之一。</p>
-<h2 id="sec-5">可复用的方法<a class="heading-anchor" href="#sec-5" aria-label="Link to 可复用的方法">#</a></h2>
-<p>从这批材料里，我提炼出一套从想法到工具的流程：</p>
-<ol><li>用自然语言描述目标和体验，不急着写技术方案。</li><li>让 AI 转成需求文档和验收标准。</li><li>先做最小可交互版本。</li><li>用截图和口语反馈做视觉迭代。</li><li>把稳定经验沉淀成模板、组件和清单。</li><li>给工具写适用边界，避免误用。</li><li>最后再整理成博客或说明文档，让经验可复用。</li></ol>
-<p>Vibe Coding 的上限不是“写得快”，而是“想法、审美、工程和文档能不能形成闭环”。当一个作品能变成可复用工具时，它才真正从一次作业变成了知识资产。</p>
+        <p>把一个研究概念（比如 GNN 里的消息传递，或 RAG 里的失败定位）做成让人看一眼就懂的交互式工具，和单纯让 AI 生成一段能跑的代码，完全是两回事。</p>
+<p>之前用 React + TypeScript + SVG + Framer Motion 搭一个 <strong>GNN 交互式教学可视化工具</strong> 时，我印象最深的不是代码本身，而是整个开发过程变成了<strong>高密度的视觉反馈循环</strong>：当画布上节点挤成一团、数学公式和节点特征面板互相抢空间、或者消息粒子动画太僵硬时，你不需要自己去硬啃力导向布局的每行参数，而是直接指出视觉和交互上的问题，让修改瞬间映射到半径、留白、分栏与缓动曲线上。</p>
+<p>这让我意识到一个挺有意思的转变：<strong>当基础代码生成不再稀缺，真正稀缺的反而是“知道哪里丑、哪里不顺手、以及该怎么克制地改好看”的判断力。</strong></p>
+<h2 id="sec-1">从一次性工具到可复用的 Agent Skill<a class="heading-anchor" href="#sec-1" aria-label="Link to 从一次性工具到可复用的 Agent Skill">#</a></h2>
+<p>做完几个独立网页和演示工具之后，另一个自然延伸是把反复踩坑得到的经验沉淀成 <strong>Skill</strong>——不是只丢给模型一个孤零零的模板，而是把完整的工程边界写清楚：</p>
+<ul><li><strong>适用与禁用边界</strong>：什么时候该触发这套工具流，什么时候不该强行套用；</li><li><strong>审美与版式约束</strong>：配色规范、字体层级、留白比例与防重叠校验规则；</li><li><strong>验收闭环</strong>：截图检查清单与自动化校验脚本，确保每次产出的东西真的能上线交付。</li></ul>
+<p>不管是给科研论文配一个能交互演示机理的网页图，还是把日常工作流打包成可复用的 Skill，本质上都是在做同一件事：<strong>把隐性的个人审美和工程直觉，固化成别人也能稳定复现的界面与规范。</strong></p>
       </article>
 
       <nav class="article-pager reveal" aria-label="More notes">
-        <a class="pager-card prev" href="../reproductive-ai-literature-mining/"><span class="pager-dir">← Previous</span><strong>一次可复现的生殖医学 AI 文献挖掘流程</strong></a>
+        <a class="pager-card prev" href="../rel-llm-tog-graph-reasoning/"><span class="pager-dir">← Previous</span><strong>关系数据库上的图推理：GNN 投影与 ToG 显式探索的权衡</strong></a>
         <span></span>
       </nav>
 
@@ -105,11 +85,7 @@
     <aside class="article-toc" aria-label="Table of contents">
       <div class="toc-label">ON THIS PAGE</div>
       <nav class="toc-nav">
-        <a href="#sec-1" class="toc-link level-2">一个例子：GNN 交互式可视化</a>
-          <a href="#sec-2" class="toc-link level-2">Vibe Coding 的核心不是快，而是迭代密度</a>
-          <a href="#sec-3" class="toc-link level-2">从一次作品到可复用 Skill</a>
-          <a href="#sec-4" class="toc-link level-2">设计素材库的作用</a>
-          <a href="#sec-5" class="toc-link level-2">可复用的方法</a>
+        <a href="#sec-1" class="toc-link level-2">从一次性工具到可复用的 Agent Skill</a>
         <span class="toc-indicator" aria-hidden="true"></span>
       </nav>
       <div class="toc-actions">

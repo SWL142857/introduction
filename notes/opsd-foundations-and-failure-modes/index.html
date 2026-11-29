@@ -72,7 +72,12 @@
 <h2 id="sec-1">1. Self-Distilled Reasoner: On-Policy Self-Distillation for Large Language Models<a class="heading-anchor" href="#sec-1" aria-label="Link to Self-Distilled Reasoner: On-Policy Self-Distillation for Large Language Models">#</a></h2>
 <div class="paper-ref"><div class="paper-ref-authors">Siyan Zhao, Zhihui Xie, Mengchen Liu, Jing Huang, Guan Pang, Feiyu Chen, Aditya Grover</div><div class="paper-ref-links"><a class="paper-chip" href="https://arxiv.org/abs/2601.18734" target="_blank" rel="noopener noreferrer"><span>arXiv:2601.18734</span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a><a class="paper-chip" href="https://github.com/siyan-zhao/OPSD" target="_blank" rel="noopener noreferrer"><span>GitHub</span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a></div></div>
 <p>Siyan Zhao 等人把知识蒸馏里“信息不对称”和 RL 里“on-policy 采样”拼到了一起。传统蒸馏需要一个更强的大模型做 Teacher，而 OPSD 利用了一个很朴素的观察：<strong>哪怕是同一个 LLM，只要在输入里给它看已验证的参考推理或答案，它就能在推理时“马后炮式”地分辨每一步合不合理</strong>。</p>
-<p>训练时，Student 只看原问题 <code>x</code> 自己 rollout 产生前缀（消除 off-policy SFT 的 exposure bias），Teacher 在相同前缀上额外拼接特权信息并输出 logits，随后在 Student 的轨迹上逐 token 最小化分布散度。在多个数学推理基准上，OPSD 的 token 效率明显高于 RLVR，效果也优于直接的 off-policy 蒸馏——相当于用“上下文里的答案”换取了“更强模型”的监督密度。</p>
+<p>训练时，Student 只看原问题 <code>x</code> 自己 rollout 产生前缀 <code>y_&lt;t</code>（消除 off-policy SFT 的 exposure bias），Teacher 在相同前缀上额外拼接特权信息 <code>c*</code> 并输出目标分布，随后在 Student 自己生成的轨迹上逐 token 最小化散度：</p>
+<div class="code-block"><div class="code-head"><span>text</span><button type="button" class="code-copy" data-copy-code>Copy</button></div><pre><code>Rollout (on-policy):   y ~ π_θ(· | x)
+Student distribution:  π_S(· | x, y_&lt;t)
+Teacher distribution:  π_T(· | x, c*, y_&lt;t)        [stop-gradient]
+Per-token objective:   D_KL( π_S(· | x, y_&lt;t) ‖ π_T(· | x, c*, y_&lt;t) )</code></pre></div>
+<p>在多个数学推理基准上，OPSD 的 token 效率明显高于 RLVR，效果也优于直接的 off-policy 蒸馏——相当于用“上下文里的答案”换取了“更强模型”的监督密度。</p>
 <h2 id="sec-2">2. Making Expert Reasoning Learnable with Self-Distillation (DAIL)<a class="heading-anchor" href="#sec-2" aria-label="Link to Making Expert Reasoning Learnable with Self-Distillation (DAIL)">#</a></h2>
 <div class="paper-ref"><div class="paper-ref-authors">Ethan Mendes, Jungsoo Park, Alan Ritter</div><div class="paper-ref-links"><a class="paper-chip" href="https://arxiv.org/abs/2602.02405" target="_blank" rel="noopener noreferrer"><span>arXiv:2602.02405</span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a></div></div>
 <p>面对连前沿模型自己都采不出正确答案的难题，RLVR 根本没有可用梯度；但直接拿人类写的竞赛题解去 SFT，模型推理性能反而会暴跌。论文指出了背后的原因：<strong>人类专家题解是“教学式（didactic）”的，默认读者会脑补大量跳跃步骤，对已经 post-trained 过的模型来说属于严重的 OOD 目标。</strong></p>
