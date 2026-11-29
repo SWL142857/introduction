@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Vibe Coding 与工具化表达：从想法到可交互作品 · Shiwei Liu</title>
+  <meta name="description" content="Vibe Coding 不是“让 AI 帮我写代码”这么简单。更准确地说，它是一种把模糊想法、需求文档、设计、实现、测试和视觉迭代压缩到同一条对话流里的工作方式。">
+  <meta name="author" content="Shiwei Liu">
+  <meta property="og:title" content="Vibe Coding 与工具化表达：从想法到可交互作品 · Shiwei Liu">
+  <meta property="og:description" content="Vibe Coding 不是“让 AI 帮我写代码”这么简单。更准确地说，它是一种把模糊想法、需求文档、设计、实现、测试和视觉迭代压缩到同一条对话流里的工作方式。">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://swl142857.github.io/introduction/notes/vibe-coding-tool-making/">
+  <link rel="canonical" href="https://swl142857.github.io/introduction/notes/vibe-coding-tool-making/">
+  <link rel="icon" type="image/jpeg" href="../../assets/new-avatar.jpeg">
+  <link rel="apple-touch-icon" href="../../assets/new-avatar.jpeg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap">
+  <link rel="stylesheet" href="../../assets/site.css">
+  <script>try{const t=localStorage.getItem('shiwei-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch{}</script>
+  <script src="../../assets/site.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to article</a>
+  <svg class="icon-defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
+    <symbol id="i-external" viewBox="0 0 24 24"><path d="M7 17 17 7M7 7h10v10"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.9 13a9 9 0 1 1-9.9-9.9A7 7 0 0 0 20.9 13Z"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+  </defs></svg>
+  <div class="reading-progress" aria-hidden="true"></div>
+  <div class="ambient ambient-one" aria-hidden="true"></div><div class="ambient ambient-two" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="wordmark" href="../../" aria-label="Shiwei Liu, homepage"><img class="wordmark-avatar" src="../../assets/new-avatar.jpeg" alt="" width="34" height="34"><span>Shiwei Liu<span class="wordmark-note"> / notes</span></span></a>
+      <span class="header-article-title" aria-hidden="true">Vibe Coding 与工具化表达：从想法到可交互作品</span>
+      <div class="header-actions">
+        <nav class="main-nav" id="main-nav" aria-label="Main navigation">
+          <a href="../">All Notes</a>
+          <a href="../../">Homepage</a>
+          <span class="nav-indicator" aria-hidden="true"></span>
+        </nav>
+        <span class="nav-divider" aria-hidden="true"></span>
+        <button class="icon-button theme-toggle" type="button" aria-label="Switch color theme" aria-pressed="false"><svg class="icon sun"><use href="#i-sun"/></svg><svg class="icon moon"><use href="#i-moon"/></svg></button>
+        <button class="icon-button menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="main-nav"><svg class="icon"><use href="#i-menu"/></svg></button>
+      </div>
+    </div>
+  </header>
+
+  <div class="reader-shell">
+    <main id="main" class="article-main">
+      <a class="back-link" href="../"><svg class="icon"><use href="#i-arrow"/></svg><span>All Notes</span></a>
+      <header class="article-header reveal">
+        <div class="article-meta">
+          <span class="writing-cat">SYSTEMS</span>
+          <time datetime="2026-06-17">Jun 17, 2026</time>
+          <span>3 min read</span>
+        </div>
+        <h1>Vibe Coding 与工具化表达：从想法到可交互作品</h1>
+        <div class="article-tags"><span>Vibe Coding</span><span>Tool Making</span><span>Frontend</span><span>Design</span></div>
+      </header>
+
+      <article class="article-body reveal">
+        <p>Vibe Coding 不是“让 AI 帮我写代码”这么简单。更准确地说，它是一种把模糊想法、需求文档、设计、实现、测试和视觉迭代压缩到同一条对话流里的工作方式。</p>
+<p>从 GNN 可视化到网页演示 Skill，这些实践共同说明了一件事：Vibe Coding 的价值不只是更快地产生代码，而是让需求、审美判断和测试反馈以更高密度进入同一条迭代循环。</p>
+<h2 id="sec-1">一个例子：GNN 交互式可视化<a class="heading-anchor" href="#sec-1" aria-label="Link to 一个例子：GNN 交互式可视化">#</a></h2>
+<p><code>大三上/vibe_coding/</code> 里的项目是一个图神经网络交互式教育工具。初始需求很自然：</p>
+<blockquote class="note-quote"><p>想做一个 GNN 可视化，能看到节点和边，可以悬停高亮，还能看到消息传递动画。</p></blockquote>
+<p>AI 把这句话转成更结构化的需求：</p>
+<ul><li>图结构渲染。</li><li>节点和边的交互高亮。</li><li>消息传递动画。</li><li>节点特征面板。</li><li>GNN 数学公式展示。</li><li>控制面板和状态切换。</li></ul>
+<p>技术栈是 React + TypeScript + Framer Motion + Tailwind CSS + SVG + Vitest。这个选择很合理：SVG 适合图结构，Framer Motion 适合消息粒子动画，TypeScript 让图数据结构更清楚。</p>
+<h2 id="sec-2">Vibe Coding 的核心不是快，而是迭代密度<a class="heading-anchor" href="#sec-2" aria-label="Link to Vibe Coding 的核心不是快，而是迭代密度">#</a></h2>
+<p>报告里最有代表性的不是某段代码，而是对话式迭代：</p>
+<ul><li>“节点太小了，能放大一点吗？”</li><li>“这些地方太丑了。”</li><li>“点都挤在一起了。”</li><li>“把 node feature 和 GNN Mathematics 分开变成 2 列。”</li></ul>
+<p>这些反馈很口语，但 AI 可以把它们映射到具体改动：节点半径、字体大小、力导向布局参数、面板拆分、公式排版、空间利用率。</p>
+<p>这就是 Vibe Coding 的真正价值：人的审美判断和任务目标可以快速进入代码循环，而不必每次都手写完整实现指令。</p>
+<h2 id="sec-3">从一次作品到可复用 Skill<a class="heading-anchor" href="#sec-3" aria-label="Link to 从一次作品到可复用 Skill">#</a></h2>
+<p><code>guizang-ppt-skill-main/</code> 展示了另一层：把经验封装成 Skill。</p>
+<p>一个好的 Skill 不只是模板文件，还包括：</p>
+<ul><li>何时使用、何时不使用。</li><li>需求澄清问题。</li><li>风格选择规则。</li><li>主题色约束。</li><li>版式模板。</li><li>图片和截图处理约定。</li><li>验证清单。</li></ul>
+<p>这说明工具化表达的本质是把“隐性经验”变成可执行流程。比如做网页 PPT，不只是会写 HTML，而是知道什么时候选电子杂志风、什么时候选瑞士国际主义、图片该怎么命名、截图要不要重构、文字密度怎么控制。</p>
+<h2 id="sec-4">设计素材库的作用<a class="heading-anchor" href="#sec-4" aria-label="Link to 设计素材库的作用">#</a></h2>
+<p><code>awesome-design/</code> 和 <code>awesome-design-md-main/</code> 这类目录看起来像素材收集，但它们其实是审美训练集。做前端、PPT、产品页面或可视化工具时，最怕的是没有参照系。</p>
+<p>一个好的设计库可以帮助回答：</p>
+<ul><li>什么样的信息适合卡片，什么样的信息适合表格？</li><li>品牌页、工具页、数据页的视觉语言有什么差异？</li><li>如何从真实产品里学习间距、层级、对比和动线？</li><li>为什么有些界面看起来“像作品”，有些只是堆组件？</li></ul>
+<p>AI 能生成很多东西，但人需要有判断力。设计素材库就是训练判断力的方式之一。</p>
+<h2 id="sec-5">可复用的方法<a class="heading-anchor" href="#sec-5" aria-label="Link to 可复用的方法">#</a></h2>
+<p>从这批材料里，我提炼出一套从想法到工具的流程：</p>
+<ol><li>用自然语言描述目标和体验，不急着写技术方案。</li><li>让 AI 转成需求文档和验收标准。</li><li>先做最小可交互版本。</li><li>用截图和口语反馈做视觉迭代。</li><li>把稳定经验沉淀成模板、组件和清单。</li><li>给工具写适用边界，避免误用。</li><li>最后再整理成博客或说明文档，让经验可复用。</li></ol>
+<p>Vibe Coding 的上限不是“写得快”，而是“想法、审美、工程和文档能不能形成闭环”。当一个作品能变成可复用工具时，它才真正从一次作业变成了知识资产。</p>
+      </article>
+
+      <nav class="article-pager reveal" aria-label="More notes">
+        <a class="pager-card prev" href="../reproductive-ai-literature-mining/"><span class="pager-dir">← Previous</span><strong>一次可复现的生殖医学 AI 文献挖掘流程</strong></a>
+        <span></span>
+      </nav>
+
+      <footer class="site-footer notes-footer"><p>© 2026 Shiwei Liu <span>·</span> Research Notes</p><a href="../">All Notes <span aria-hidden="true">→</span></a></footer>
+    </main>
+
+    <aside class="article-toc" aria-label="Table of contents">
+      <div class="toc-label">ON THIS PAGE</div>
+      <nav class="toc-nav">
+        <a href="#sec-1" class="toc-link level-2">一个例子：GNN 交互式可视化</a>
+          <a href="#sec-2" class="toc-link level-2">Vibe Coding 的核心不是快，而是迭代密度</a>
+          <a href="#sec-3" class="toc-link level-2">从一次作品到可复用 Skill</a>
+          <a href="#sec-4" class="toc-link level-2">设计素材库的作用</a>
+          <a href="#sec-5" class="toc-link level-2">可复用的方法</a>
+        <span class="toc-indicator" aria-hidden="true"></span>
+      </nav>
+      <div class="toc-actions">
+        <a href="../">← All Notes</a>
+        <a href="#main">Top ↑</a>
+      </div>
+    </aside>
+  </div>
+  <div class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

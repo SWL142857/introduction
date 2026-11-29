@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>工程项目复盘：从 Demo 到可审计系统 · Shiwei Liu</title>
+  <meta name="description" content="招聘 Agent、图记忆 RAG、文献挖掘、交互式工具和数据系统看起来相差很远，但它们在工程上会遇到同一个问题：一个 Demo 如何变成可审计、可复现、可交接的系统？">
+  <meta name="author" content="Shiwei Liu">
+  <meta property="og:title" content="工程项目复盘：从 Demo 到可审计系统 · Shiwei Liu">
+  <meta property="og:description" content="招聘 Agent、图记忆 RAG、文献挖掘、交互式工具和数据系统看起来相差很远，但它们在工程上会遇到同一个问题：一个 Demo 如何变成可审计、可复现、可交接的系统？">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://swl142857.github.io/introduction/notes/engineering-project-retrospective/">
+  <link rel="canonical" href="https://swl142857.github.io/introduction/notes/engineering-project-retrospective/">
+  <link rel="icon" type="image/jpeg" href="../../assets/new-avatar.jpeg">
+  <link rel="apple-touch-icon" href="../../assets/new-avatar.jpeg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap">
+  <link rel="stylesheet" href="../../assets/site.css">
+  <script>try{const t=localStorage.getItem('shiwei-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch{}</script>
+  <script src="../../assets/site.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to article</a>
+  <svg class="icon-defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
+    <symbol id="i-external" viewBox="0 0 24 24"><path d="M7 17 17 7M7 7h10v10"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.9 13a9 9 0 1 1-9.9-9.9A7 7 0 0 0 20.9 13Z"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+  </defs></svg>
+  <div class="reading-progress" aria-hidden="true"></div>
+  <div class="ambient ambient-one" aria-hidden="true"></div><div class="ambient ambient-two" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="wordmark" href="../../" aria-label="Shiwei Liu, homepage"><img class="wordmark-avatar" src="../../assets/new-avatar.jpeg" alt="" width="34" height="34"><span>Shiwei Liu<span class="wordmark-note"> / notes</span></span></a>
+      <span class="header-article-title" aria-hidden="true">工程项目复盘：从 Demo 到可审计系统</span>
+      <div class="header-actions">
+        <nav class="main-nav" id="main-nav" aria-label="Main navigation">
+          <a href="../">All Notes</a>
+          <a href="../../">Homepage</a>
+          <span class="nav-indicator" aria-hidden="true"></span>
+        </nav>
+        <span class="nav-divider" aria-hidden="true"></span>
+        <button class="icon-button theme-toggle" type="button" aria-label="Switch color theme" aria-pressed="false"><svg class="icon sun"><use href="#i-sun"/></svg><svg class="icon moon"><use href="#i-moon"/></svg></button>
+        <button class="icon-button menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="main-nav"><svg class="icon"><use href="#i-menu"/></svg></button>
+      </div>
+    </div>
+  </header>
+
+  <div class="reader-shell">
+    <main id="main" class="article-main">
+      <a class="back-link" href="../"><svg class="icon"><use href="#i-arrow"/></svg><span>All Notes</span></a>
+      <header class="article-header reveal">
+        <div class="article-meta">
+          <span class="writing-cat">SYSTEMS</span>
+          <time datetime="2026-06-17">Jun 17, 2026</time>
+          <span>3 min read</span>
+        </div>
+        <h1>工程项目复盘：从 Demo 到可审计系统</h1>
+        <div class="article-tags"><span>Project</span><span>Agent Workflow</span><span>Reproducibility</span><span>Product Engineering</span></div>
+      </header>
+
+      <article class="article-body reveal">
+        <p>招聘 Agent、图记忆 RAG、文献挖掘、交互式工具和数据系统看起来相差很远，但它们在工程上会遇到同一个问题：一个 Demo 如何变成可审计、可复现、可交接的系统？</p>
+<p>把这些项目放在一起复盘后，我发现真正拉开差距的往往不是模型本身，而是状态、边界、失败处理和验证方式。</p>
+<h2 id="sec-1">Demo 的价值和局限<a class="heading-anchor" href="#sec-1" aria-label="Link to Demo 的价值和局限">#</a></h2>
+<p>Demo 的价值是快速证明一件事能跑通。但 Demo 通常有几个隐患：</p>
+<ul><li>输入样本太少。</li><li>成功路径被硬编码。</li><li>失败状态没有处理。</li><li>数据无法追溯。</li><li>写入操作没有保护。</li><li>评估只靠观感。</li></ul>
+<p>AI 项目尤其容易被 demo 欺骗。一次漂亮回答不代表系统稳定，一次成功调用不代表流程可交付。</p>
+<h2 id="sec-2">可交付系统需要哪些层<a class="heading-anchor" href="#sec-2" aria-label="Link to 可交付系统需要哪些层">#</a></h2>
+<p>从这些项目里，我总结出一个最小闭环：</p>
+<ol><li>数据层：输入、输出、中间产物、ID、版本和存储位置清楚。</li><li>流程层：每一步的前置条件、后置状态和失败处理清楚。</li><li>模型层：LLM、embedding、rerank、GNN 等组件职责清楚。</li><li>工具层：脚本、CLI、API、runbook 能重复执行。</li><li>审计层：日志、Agent Runs、决策依据、人工确认记录齐全。</li><li>安全层：写入白名单、confirm、scope guard、redaction。</li><li>评估层：指标、样本、错误类型和回归检查稳定。</li></ol>
+<p>一个项目如果缺少这些层，往往还能演示，但很难交接。</p>
+<h2 id="sec-3">招聘 Agent 的系统化经验<a class="heading-anchor" href="#sec-3" aria-label="Link to 招聘 Agent 的系统化经验">#</a></h2>
+<p><code>bytedance/</code> 的 HireLoop 是最典型的工程闭环项目。它不是一个“自动筛简历”的黑盒，而是基于飞书 Base 的招聘运营辅助系统。</p>
+<p>它有几个值得复用的设计：</p>
+<ul><li>7-Agent 虚拟组织分工明确。</li><li>业务状态机限定 Agent 只能推进到 <code>decision_pending</code>。</li><li><code>offer</code> / <code>rejected</code> 必须由人类确认。</li><li>写回真实 Base 需要双确认和 planNonce，防止 TOCTOU 问题。</li><li>Agent Runs 记录审计信息，但不记录完整思维链或简历原文。</li><li>Graph RAG 只提供结构化摘要，不把 raw evidence 直接塞进 provider prompt。</li></ul>
+<p>这说明高风险 AI 系统不是“模型越自动越好”，而是要把边界画清楚。</p>
+<h2 id="sec-4">图记忆比赛项目的推进节奏<a class="heading-anchor" href="#sec-4" aria-label="Link to 图记忆比赛项目的推进节奏">#</a></h2>
+<p><code>competition/</code> 的周期总结记录了一个从模糊想法到工程原型的过程：</p>
+<ul><li>第一阶段先收敛方向：招聘场景、岗位内局部图、Graph-RAG first。</li><li>第二阶段打通工程闭环：LLM 抽取、画像落表、embedding 建边、projection、Reviewer/Search RAG。</li><li>第三阶段扩大规模：从 1000+ 到 3000，再到 6000+ 候选人快照。</li></ul>
+<p>这个节奏很值得复用：先收敛系统主线，再扩规模，再加模型增强。否则一开始就同时做全局图、GNN、图数据库、飞书自动化和复杂 Agent，很容易散掉。</p>
+<h2 id="sec-5">文献挖掘项目的可复现经验<a class="heading-anchor" href="#sec-5" aria-label="Link to 文献挖掘项目的可复现经验">#</a></h2>
+<p><code>project/</code> 和 <code>reproductive-ai-mining-assignment/</code> 的核心价值是可复现。它们把“搜论文”拆成白名单、召回、合并、规则筛选、大模型复核和导出报告，每一步都有脚本和中间文件。</p>
+<p>这类任务最怕最终只有一个 CSV。可复现项目应该回答：</p>
+<ul><li>数据从哪里来？</li><li>为什么这些候选被召回？</li><li>为什么这些候选被排除？</li><li>规则和 LLM 分别做了什么？</li><li>如果明天重跑，会得到什么差异？</li></ul>
+<h2 id="sec-6">工具化项目的启发<a class="heading-anchor" href="#sec-6" aria-label="Link to 工具化项目的启发">#</a></h2>
+<p><code>guizang-ppt-skill-main/</code> 和 <code>vibe-vibe-main/</code> 更偏工具与方法论。它们提醒我：好的工具不只是代码，还包括使用约束、模板、参考、检查清单和输出规范。</p>
+<p>比如一个 PPT skill 如果只有 HTML 模板是不够的，还需要：</p>
+<ul><li>主题风格约束。</li><li>版式组件。</li><li>图片提示词。</li><li>截图检查方法。</li><li>导出和验证流程。</li></ul>
+<p>工具的本质是把经验固化成可重复执行的流程。</p>
+<h2 id="sec-7">我会继续保留的工程习惯<a class="heading-anchor" href="#sec-7" aria-label="Link to 我会继续保留的工程习惯">#</a></h2>
+<ol><li>先写系统边界，再写功能。</li><li>所有长任务支持 checkpoint 和 resume。</li><li>所有派生数据保留源 ID。</li><li>LLM 输出尽量结构化，再进入下游。</li><li>写入真实系统默认关闭，执行前显式确认。</li><li>Demo seed 和真实数据路径分开。</li><li>用 runbook 描述端到端流程。</li><li>把失败路径当成一等公民。</li><li>不把高风险决策交给 Agent 自动完成。</li><li>把项目经验整理成文档、模板和脚本。</li></ol>
+<p>工程化不是把代码写复杂，而是让系统在输入变化、环境变化、人员交接和失败恢复时仍然可控。</p>
+      </article>
+
+      <nav class="article-pager reveal" aria-label="More notes">
+        <a class="pager-card prev" href="../data-mining-experiment-line/"><span class="pager-dir">← Previous</span><strong>数据挖掘实验线：从房价预测到合同审阅</strong></a>
+        <a class="pager-card next" href="../llm-systems-learning-roadmap/"><span class="pager-dir">Next →</span><strong>LLM Systems 学习路线：从 MiniTorch 到 RLHF</strong></a>
+      </nav>
+
+      <footer class="site-footer notes-footer"><p>© 2026 Shiwei Liu <span>·</span> Research Notes</p><a href="../">All Notes <span aria-hidden="true">→</span></a></footer>
+    </main>
+
+    <aside class="article-toc" aria-label="Table of contents">
+      <div class="toc-label">ON THIS PAGE</div>
+      <nav class="toc-nav">
+        <a href="#sec-1" class="toc-link level-2">Demo 的价值和局限</a>
+          <a href="#sec-2" class="toc-link level-2">可交付系统需要哪些层</a>
+          <a href="#sec-3" class="toc-link level-2">招聘 Agent 的系统化经验</a>
+          <a href="#sec-4" class="toc-link level-2">图记忆比赛项目的推进节奏</a>
+          <a href="#sec-5" class="toc-link level-2">文献挖掘项目的可复现经验</a>
+          <a href="#sec-6" class="toc-link level-2">工具化项目的启发</a>
+          <a href="#sec-7" class="toc-link level-2">我会继续保留的工程习惯</a>
+        <span class="toc-indicator" aria-hidden="true"></span>
+      </nav>
+      <div class="toc-actions">
+        <a href="../">← All Notes</a>
+        <a href="#main">Top ↑</a>
+      </div>
+    </aside>
+  </div>
+  <div class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

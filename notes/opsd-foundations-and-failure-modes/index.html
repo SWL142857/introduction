@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>OPSD 精读（一）：Self-Distillation 的核心范式与失效边界 · Shiwei Liu</title>
+  <meta name="description" content="系统梳理 On-Policy Self-Distillation 的奠基工作、专家轨迹对齐（DAIL），以及两篇揭示 Thinking Models 失效与 PI Bias 的关键诊断论文。">
+  <meta name="author" content="Shiwei Liu">
+  <meta property="og:title" content="OPSD 精读（一）：Self-Distillation 的核心范式与失效边界 · Shiwei Liu">
+  <meta property="og:description" content="系统梳理 On-Policy Self-Distillation 的奠基工作、专家轨迹对齐（DAIL），以及两篇揭示 Thinking Models 失效与 PI Bias 的关键诊断论文。">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://swl142857.github.io/introduction/notes/opsd-foundations-and-failure-modes/">
+  <link rel="canonical" href="https://swl142857.github.io/introduction/notes/opsd-foundations-and-failure-modes/">
+  <link rel="icon" type="image/jpeg" href="../../assets/new-avatar.jpeg">
+  <link rel="apple-touch-icon" href="../../assets/new-avatar.jpeg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap">
+  <link rel="stylesheet" href="../../assets/site.css">
+  <script>try{const t=localStorage.getItem('shiwei-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch{}</script>
+  <script src="../../assets/site.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to article</a>
+  <svg class="icon-defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
+    <symbol id="i-external" viewBox="0 0 24 24"><path d="M7 17 17 7M7 7h10v10"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.9 13a9 9 0 1 1-9.9-9.9A7 7 0 0 0 20.9 13Z"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+  </defs></svg>
+  <div class="reading-progress" aria-hidden="true"></div>
+  <div class="ambient ambient-one" aria-hidden="true"></div><div class="ambient ambient-two" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="wordmark" href="../../" aria-label="Shiwei Liu, homepage"><img class="wordmark-avatar" src="../../assets/new-avatar.jpeg" alt="" width="34" height="34"><span>Shiwei Liu<span class="wordmark-note"> / notes</span></span></a>
+      <span class="header-article-title" aria-hidden="true">OPSD 精读（一）：Self-Distillation 的核心范式与失效边界</span>
+      <div class="header-actions">
+        <nav class="main-nav" id="main-nav" aria-label="Main navigation">
+          <a href="../">All Notes</a>
+          <a href="../../">Homepage</a>
+          <span class="nav-indicator" aria-hidden="true"></span>
+        </nav>
+        <span class="nav-divider" aria-hidden="true"></span>
+        <button class="icon-button theme-toggle" type="button" aria-label="Switch color theme" aria-pressed="false"><svg class="icon sun"><use href="#i-sun"/></svg><svg class="icon moon"><use href="#i-moon"/></svg></button>
+        <button class="icon-button menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="main-nav"><svg class="icon"><use href="#i-menu"/></svg></button>
+      </div>
+    </div>
+  </header>
+
+  <div class="reader-shell">
+    <main id="main" class="article-main">
+      <a class="back-link" href="../"><svg class="icon"><use href="#i-arrow"/></svg><span>All Notes</span></a>
+      <header class="article-header reveal">
+        <div class="article-meta">
+          <span class="writing-cat">OPSD &amp; POST-TRAINING</span>
+          <time datetime="2026-11-28">Nov 28, 2026</time>
+          <span>5 min read</span>
+        </div>
+        <h1>OPSD 精读（一）：Self-Distillation 的核心范式与失效边界</h1>
+        <div class="article-tags"><span>OPSD</span><span>Post-Training</span><span>Self-Distillation</span><span>Thinking Models</span></div>
+      </header>
+
+      <article class="article-body reveal">
+        <p>On-Policy Self-Distillation（OPSD）的核心直觉很诱人：<strong>不再依赖更大的外部 Teacher，而是让同一个模型在“看到特权信息（Privileged Information, PI）”的视角下，给自己“只看到问题”的 on-policy rollout 提供逐 token 的稠密监督。</strong></p>
+<p>这组 4 篇论文把 OPSD 的前半段故事讲得很完整：从范式提出与专家数据对齐，到在强推理模型和难题上的边界失效诊断。</p>
+<div class="table-wrap"><table><thead><tr><th>论文</th><th>核心议题</th><th>关键发现 / 方法</th><th>链接</th></tr></thead><tbody><tr><td><strong>Self-Distilled Reasoner</strong></td><td>提出 OPSD 基础框架</td><td>同一模型双视角：Teacher 看参考推理，Student 仅看问题并做 on-policy 最小化散度</td><td><a href="https://arxiv.org/abs/2601.18734" target="_blank" rel="noopener noreferrer">arXiv:2601.18734</a> · <a href="https://github.com/siyan-zhao/OPSD" target="_blank" rel="noopener noreferrer">GitHub</a></td></tr><tr><td><strong>DAIL</strong></td><td>专家人类解答的 OOD 鸿沟</td><td>先将人类解答翻译为模型分布内推理轨迹，再做对比自蒸馏，不足 1000 条样本提升显著</td><td><a href="https://arxiv.org/abs/2602.02405" target="_blank" rel="noopener noreferrer">arXiv:2602.02405</a></td></tr><tr><td><strong>Rethinking OPSD</strong></td><td>Thinking Models 的长推理退化</td><td>特权上下文压低高熵分叉率（fork rate），惩罚回溯与自检 token，导致 avg@16 最高下降 17%</td><td><a href="https://arxiv.org/abs/2607.05184" target="_blank" rel="noopener noreferrer">arXiv:2607.05184</a> · <a href="https://github.com/princeton-pli/rethinking-opsd-for-thinking-models" target="_blank" rel="noopener noreferrer">GitHub</a></td></tr><tr><td><strong>Privileged, but Biased</strong></td><td>纯 SD 为什么在难题上失效</td><td><strong>PI Bias</strong> 使教师分布偏向某一条特定参考解，梯度落到停用词与犹豫 token 而与正确性脱钩</td><td><a href="https://arxiv.org/abs/2608.04794" target="_blank" rel="noopener noreferrer">arXiv:2608.04794</a></td></tr></tbody></table></div>
+<hr>
+<h2 id="sec-1">1. Self-Distilled Reasoner: On-Policy Self-Distillation for Large Language Models<a class="heading-anchor" href="#sec-1" aria-label="Link to Self-Distilled Reasoner: On-Policy Self-Distillation for Large Language Models">#</a></h2>
+<blockquote class="note-quote"><p><strong>Links</strong>: <a href="https://arxiv.org/abs/2601.18734" target="_blank" rel="noopener noreferrer">arXiv:2601.18734</a> · <a href="https://github.com/siyan-zhao/OPSD" target="_blank" rel="noopener noreferrer">GitHub (siyan-zhao/OPSD)</a><br><strong>Authors</strong>: Siyan Zhao, Zhihui Xie, Mengchen Liu, Jing Huang, Guan Pang, Feiyu Chen, Aditya Grover</p></blockquote>
+<ul><li><strong>核心问题</strong>：RLVR（如 GRPO）虽然有效，但存在采样开销大、全对/全错组梯度消失以及标量奖励无法做细粒度 token-level 信用分配的问题；常规 on-policy distillation 又依赖一个更强的外部教师模型。</li><li><strong>核心方法（OPSD）</strong>：让<strong>同一个 LLM</strong> 扮演两种角色——Student 仅看到题目 <code>x</code> 并自己采样轨迹（保证 on-policy，消除 train-inference exposure bias），Teacher 则在同一模型上额外条件化于特权信息（如已验证的推理轨迹 / 标准答案）。训练目标沿着 Student 自己生成的 prefix 最小化两者 token 分布的散度。</li><li><strong>关键结论</strong>：在多个数学推理基准上，OPSD 获得了比 RL 更高的 token 利用效率，也超过了 off-policy distillation，为后续整个 OPSD 研究线奠定了基础形式。</li></ul>
+<h2 id="sec-2">2. Making Expert Reasoning Learnable with Self-Distillation (DAIL)<a class="heading-anchor" href="#sec-2" aria-label="Link to Making Expert Reasoning Learnable with Self-Distillation (DAIL)">#</a></h2>
+<blockquote class="note-quote"><p><strong>Links</strong>: <a href="https://arxiv.org/abs/2602.02405" target="_blank" rel="noopener noreferrer">arXiv:2602.02405</a><br><strong>Authors</strong>: Ethan Mendes, Jungsoo Park, Alan Ritter</p></blockquote>
+<ul><li><strong>核心问题</strong>：当遇到前沿模型自己也采样不出正确解的极难题时，RLVR 的奖励和梯度全为 0。但如果直接拿人类专家题解做 SFT，效果反而会严重掉点——因为人类题解是“教学式（didactic）”的，省略了大量模型推理所需的中间微步，属于严重的 OOD 目标。</li><li><strong>核心方法（DAIL）</strong>：提出两步式 <strong>Distribution Aligned Imitation Learning</strong>：<ol><li>先利用自蒸馏把人类专家题解改写/展开成符合模型自身分布的详细推理轨迹；</li><li>再通过对比目标（contrastive objective）把学习聚焦到真正承载专家洞察与方法论的片段上。</li></ol></li><li><strong>关键结论</strong>：仅使用 <strong>不到 1,000 条</strong>高质量专家题解，就在 <code>Qwen2.5-Instruct</code> 和 <code>Qwen3</code> 上取得最高 <strong>+31% pass@128</strong> 提升，推理效率翻倍，并具备良好的跨域泛化能力。</li></ul>
+<h2 id="sec-3">3. Rethinking On-Policy Self-Distillation for Thinking Models<a class="heading-anchor" href="#sec-3" aria-label="Link to Rethinking On-Policy Self-Distillation for Thinking Models">#</a></h2>
+<blockquote class="note-quote"><p><strong>Links</strong>: <a href="https://arxiv.org/abs/2607.05184" target="_blank" rel="noopener noreferrer">arXiv:2607.05184</a> · <a href="https://github.com/princeton-pli/rethinking-opsd-for-thinking-models" target="_blank" rel="noopener noreferrer">GitHub (princeton-pli)</a><br><strong>Authors</strong>: Simran Kaur, Narutatsu Ri, Yinghui He, Liam Fowl, Sanjeev Arora (Princeton PLI)</p></blockquote>
+<ul><li><strong>核心问题</strong>：直觉上，会自我反思和回溯的 Thinking Models 应该最适合 OPSD；但在长推理轨迹上，特权自蒸馏真的有效吗？</li><li><strong>关键发现（反直觉退化）</strong>：在 5 个 <code>Qwen3</code> 和 <code>OLMo</code> thinking 模型上（评测 <code>AIME24</code>、<code>AIME25</code>、<code>HMMT25</code>），特权上下文蒸馏反而导致 <code>avg@16</code> 准确率<strong>相对下降最高达 17%</strong>，而且被隐藏的特权上下文越多、rollout 预算越长，掉点越明显。哪怕换成更大的外部特权教师（privileged OPD），同样会把 vanilla OPD 的收益逆转。</li><li><strong>机理诊断</strong>：特权上下文改变了高熵分叉位置（high-entropy forking positions）的分布——因为 Teacher 早已“剧透”了答案，它会<strong>压低分叉率</strong>，并惩罚 Student 在自纠错分支中产生的验证、回溯（backtracking）与试探性 token（hedging markers）。这解释了为什么 OPSD 在 instruct 模型上相对稳定，却容易伤害强 thinking 模型。</li></ul>
+<h2 id="sec-4">4. Privileged, but Biased: How PI-Conditioned Teachers Break Self-Distillation<a class="heading-anchor" href="#sec-4" aria-label="Link to Privileged, but Biased: How PI-Conditioned Teachers Break Self-Distillation">#</a></h2>
+<blockquote class="note-quote"><p><strong>Links</strong>: <a href="https://arxiv.org/abs/2608.04794" target="_blank" rel="noopener noreferrer">arXiv:2608.04794</a><br><strong>Authors</strong>: Sarthak Harne, Chinmay Karkar, Yash Pandya, Ahmed Awadallah, Akshay Nambi (Microsoft Research)</p></blockquote>
+<ul><li><strong>核心问题</strong>：在没有 RL 奖励项的情况下，<strong>单独把 Self-Distillation（SDPO / OPSD）当作唯一优化目标</strong>，在真正困难的任务上到底学到了什么？</li><li><strong>核心发现（全链路失效剖析）</strong>：作者复现了 SDPO 在简单场景的收益，但一旦切到高难度 QA、数学、编程和多轮工具调用任务，就会看到一个诡异现象：<strong>per-token loss 稳定下降，但验证准确率不升反降</strong>。</li><li><strong>因果链条（PI Bias）</strong>：<ol><li>教师看过某一条特定参考解后，其 token 目标被拉向那一条特定轨迹的措辞与顺序，而不是“一般意义上的正确性”（作者用 <strong>PI Bias Score</strong> 量化）；</li><li>在全部 token 上逼近这种偏置目标时，目标函数几乎分辨不出一条 rollout 本身是对是错，loss 反而主要落在停用词、标点和不确定性标记等低信息 token 上；</li><li>即便在正确 rollout 内部，探索性 token 也会承受最高散度惩罚，导致模型变得更平庸、更不果断——纯粹的 SD（无奖励约束）优化了一个与任务成功脱钩的信号。</li></ol></li></ul>
+      </article>
+
+      <nav class="article-pager reveal" aria-label="More notes">
+        <span></span>
+        <a class="pager-card next" href="../opsd-pi-design-and-agent-distillation/"><span class="pager-dir">Next →</span><strong>OPSD 精读（二）：特权信息设计与 Multi-Turn / SWE Agent 自蒸馏</strong></a>
+      </nav>
+
+      <footer class="site-footer notes-footer"><p>© 2026 Shiwei Liu <span>·</span> Research Notes</p><a href="../">All Notes <span aria-hidden="true">→</span></a></footer>
+    </main>
+
+    <aside class="article-toc" aria-label="Table of contents">
+      <div class="toc-label">ON THIS PAGE</div>
+      <nav class="toc-nav">
+        <a href="#sec-1" class="toc-link level-2">Self-Distilled Reasoner: On-Policy Self-Distillation for Large Language Models</a>
+          <a href="#sec-2" class="toc-link level-2">Making Expert Reasoning Learnable with Self-Distillation (DAIL)</a>
+          <a href="#sec-3" class="toc-link level-2">Rethinking On-Policy Self-Distillation for Thinking Models</a>
+          <a href="#sec-4" class="toc-link level-2">Privileged, but Biased: How PI-Conditioned Teachers Break Self-Distillation</a>
+        <span class="toc-indicator" aria-hidden="true"></span>
+      </nav>
+      <div class="toc-actions">
+        <a href="../">← All Notes</a>
+        <a href="#main">Top ↑</a>
+      </div>
+    </aside>
+  </div>
+  <div class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

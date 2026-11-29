@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>AI 视频存储系统调研：从 CCTV 到城市级视觉智能 · Shiwei Liu</title>
+  <meta name="description" content="城市级视频监控正在从“录像留存系统”变成“视觉智能基础设施”。当摄像头数量进入十万级、视频分辨率进入 4K/8K、AI 分析从事后检索变成实时推理时，传统 NVR/SAN 架构就会被存储成本…">
+  <meta name="author" content="Shiwei Liu">
+  <meta property="og:title" content="AI 视频存储系统调研：从 CCTV 到城市级视觉智能 · Shiwei Liu">
+  <meta property="og:description" content="城市级视频监控正在从“录像留存系统”变成“视觉智能基础设施”。当摄像头数量进入十万级、视频分辨率进入 4K/8K、AI 分析从事后检索变成实时推理时，传统 NVR/SAN 架构就会被存储成本…">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://swl142857.github.io/introduction/notes/ai-video-storage-research/">
+  <link rel="canonical" href="https://swl142857.github.io/introduction/notes/ai-video-storage-research/">
+  <link rel="icon" type="image/jpeg" href="../../assets/new-avatar.jpeg">
+  <link rel="apple-touch-icon" href="../../assets/new-avatar.jpeg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap">
+  <link rel="stylesheet" href="../../assets/site.css">
+  <script>try{const t=localStorage.getItem('shiwei-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch{}</script>
+  <script src="../../assets/site.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to article</a>
+  <svg class="icon-defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
+    <symbol id="i-external" viewBox="0 0 24 24"><path d="M7 17 17 7M7 7h10v10"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.9 13a9 9 0 1 1-9.9-9.9A7 7 0 0 0 20.9 13Z"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+  </defs></svg>
+  <div class="reading-progress" aria-hidden="true"></div>
+  <div class="ambient ambient-one" aria-hidden="true"></div><div class="ambient ambient-two" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="wordmark" href="../../" aria-label="Shiwei Liu, homepage"><img class="wordmark-avatar" src="../../assets/new-avatar.jpeg" alt="" width="34" height="34"><span>Shiwei Liu<span class="wordmark-note"> / notes</span></span></a>
+      <span class="header-article-title" aria-hidden="true">AI 视频存储系统调研：从 CCTV 到城市级视觉智能</span>
+      <div class="header-actions">
+        <nav class="main-nav" id="main-nav" aria-label="Main navigation">
+          <a href="../">All Notes</a>
+          <a href="../../">Homepage</a>
+          <span class="nav-indicator" aria-hidden="true"></span>
+        </nav>
+        <span class="nav-divider" aria-hidden="true"></span>
+        <button class="icon-button theme-toggle" type="button" aria-label="Switch color theme" aria-pressed="false"><svg class="icon sun"><use href="#i-sun"/></svg><svg class="icon moon"><use href="#i-moon"/></svg></button>
+        <button class="icon-button menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="main-nav"><svg class="icon"><use href="#i-menu"/></svg></button>
+      </div>
+    </div>
+  </header>
+
+  <div class="reader-shell">
+    <main id="main" class="article-main">
+      <a class="back-link" href="../"><svg class="icon"><use href="#i-arrow"/></svg><span>All Notes</span></a>
+      <header class="article-header reveal">
+        <div class="article-meta">
+          <span class="writing-cat">SYSTEMS</span>
+          <time datetime="2026-06-17">Jun 17, 2026</time>
+          <span>3 min read</span>
+        </div>
+        <h1>AI 视频存储系统调研：从 CCTV 到城市级视觉智能</h1>
+        <div class="article-tags"><span>Storage</span><span>Video AI</span><span>Smart City</span><span>Systems</span></div>
+      </header>
+
+      <article class="article-body reveal">
+        <p>城市级视频监控正在从“录像留存系统”变成“视觉智能基础设施”。当摄像头数量进入十万级、视频分辨率进入 4K/8K、AI 分析从事后检索变成实时推理时，传统 NVR/SAN 架构就会被存储成本、带宽、I/O 和元数据碎片化拖住。</p>
+<p>这篇调研把问题拆成语义压缩、视图库基础设施、AI-native 数据平台和边缘协同四条路线，重点不在罗列厂商，而在比较它们分别优化了哪一种系统瓶颈。</p>
+<h2 id="sec-1">为什么视频存储不再只是存储<a class="heading-anchor" href="#sec-1" aria-label="Link to 为什么视频存储不再只是存储">#</a></h2>
+<p>传统 CCTV 的核心目标是合规留存和事后回放。现代 AI 视频系统的目标变了：</p>
+<ul><li>实时检测人员、车辆、异常事件。</li><li>支持自然语言视频检索。</li><li>在城市级范围内做跨摄像头追踪和态势分析。</li><li>把视频片段、图片、结构化属性、向量 embedding 和审计日志统一管理。</li></ul>
+<p>这意味着存储系统不再是 bit bucket，而是 AI pipeline 的一部分。数据写入、元数据抽取、向量索引、推理触发和权限控制需要在同一架构里协同。</p>
+<h2 id="sec-2">第一条路线：语义压缩<a class="heading-anchor" href="#sec-2" aria-label="Link to 第一条路线：语义压缩">#</a></h2>
+<p>视频数据最大的问题是体量。传统 H.264/H.265 主要压缩像素和运动冗余，但不理解语义价值。监控视频里大量时间是静态背景，真正有价值的目标只占小部分。</p>
+<p>语义视频压缩的思路是：</p>
+<ul><li>前端提取目标、轨迹、关键帧、文本描述或高维特征。</li><li>云端用生成式模型或共享上下文重构可理解内容。</li><li>对重要区域保真，对低价值背景极限压缩。</li></ul>
+<p>产业里，海康威视“观澜编码”属于更现实的中间路线：用视觉大模型做 ROI 感知，前景保留细节，背景强压缩，同时兼容 H.265 解码体系。这种路线的工程价值很高，因为它不要求一次性推翻现有协议。</p>
+<h2 id="sec-3">第二条路线：中国式视图库基础设施<a class="heading-anchor" href="#sec-3" aria-label="Link to 第二条路线：中国式视图库基础设施">#</a></h2>
+<p>中国城市级视频系统受 GB/T 28181 和 GA/T 1400 等标准影响很深。它的特点是：</p>
+<ul><li>海量摄像头接入。</li><li>视频流、抓拍图、结构化人车属性混合存储。</li><li>强调级联、互联互通和视图库标准。</li><li>对长期留存、可用性和高密硬件要求高。</li></ul>
+<p>这推动了华为 OceanStor Pacific、大华、海康等厂商走向高密度分布式视图存储：大容量 HDD、纠删码、多协议互通、全局元数据检索、视频流和图片结构化数据混合负载。</p>
+<p>这条路线的优势是场景大、标准强、硬件密度高；挑战是系统复杂、历史包袱重、跨域数据治理难。</p>
+<h2 id="sec-4">第三条路线：美国式 AI-Native 数据平台<a class="heading-anchor" href="#sec-4" aria-label="Link to 第三条路线：美国式 AI-Native 数据平台">#</a></h2>
+<p>美国厂商更强调软件定义、云原生、GPU 生态和 AI agent 集成。</p>
+<p>Dell PowerScale 的代表思路是横向扩展文件系统和统一命名空间，给大规模非结构化数据和 GPU 训练/推理提供稳定吞吐。VAST Data 则更激进：把对象存储、数据库、向量、触发式数据处理和 AI pipeline 放在同一 AI OS 里，让视频摄入后自动生成元数据和 embedding，并触发推理任务。</p>
+<p>这条路线的关键词是：</p>
+<ul><li>存算解耦或共享一切架构。</li><li>向量数据库内生化。</li><li>自然语言视频检索。</li><li>AI agent 对基础设施和视频事件进行推理与编排。</li><li>零信任和数据生命周期安全。</li></ul>
+<h2 id="sec-5">中美路线的差异<a class="heading-anchor" href="#sec-5" aria-label="Link to 中美路线的差异">#</a></h2>
+<p>可以粗略总结为：</p>
+<ul><li>中国路线偏标准驱动、硬件密度、视图库大基建、超大规模接入。</li><li>美国路线偏 AI 原生、软件平台、GPU 集成、自然语言检索和 agentic workflow。</li></ul>
+<p>这不是谁替代谁的问题。未来更可能融合：</p>
+<ul><li>底层接入和长期留存需要中国式强兼容和高密度。</li><li>上层分析和多模态推理需要美国式 AI 数据平台和灵活编排。</li></ul>
+<h2 id="sec-6">关键判断<a class="heading-anchor" href="#sec-6" aria-label="Link to 关键判断">#</a></h2>
+<p>我从这份调研里得到的判断是：视频 AI 的瓶颈不只在模型，而在数据基础设施。</p>
+<p>如果视频、图片、结构化属性、向量索引和权限审计分散在不同系统里，AI pipeline 会被数据搬运拖死。下一代城市视觉系统必须把存储、元数据、向量检索和推理触发合成一个更紧密的平台。</p>
+<p>也就是说，AI 视频系统的竞争不只是摄像头算法竞争，而是“城市视觉数据操作系统”的竞争。</p>
+      </article>
+
+      <nav class="article-pager reveal" aria-label="More notes">
+        <a class="pager-card prev" href="../agent-memory-graph-systems/"><span class="pager-dir">← Previous</span><strong>Agent Memory 与图记忆系统：从论文到招聘场景</strong></a>
+        <a class="pager-card next" href="../data-mining-experiment-line/"><span class="pager-dir">Next →</span><strong>数据挖掘实验线：从房价预测到合同审阅</strong></a>
+      </nav>
+
+      <footer class="site-footer notes-footer"><p>© 2026 Shiwei Liu <span>·</span> Research Notes</p><a href="../">All Notes <span aria-hidden="true">→</span></a></footer>
+    </main>
+
+    <aside class="article-toc" aria-label="Table of contents">
+      <div class="toc-label">ON THIS PAGE</div>
+      <nav class="toc-nav">
+        <a href="#sec-1" class="toc-link level-2">为什么视频存储不再只是存储</a>
+          <a href="#sec-2" class="toc-link level-2">第一条路线：语义压缩</a>
+          <a href="#sec-3" class="toc-link level-2">第二条路线：中国式视图库基础设施</a>
+          <a href="#sec-4" class="toc-link level-2">第三条路线：美国式 AI-Native 数据平台</a>
+          <a href="#sec-5" class="toc-link level-2">中美路线的差异</a>
+          <a href="#sec-6" class="toc-link level-2">关键判断</a>
+        <span class="toc-indicator" aria-hidden="true"></span>
+      </nav>
+      <div class="toc-actions">
+        <a href="../">← All Notes</a>
+        <a href="#main">Top ↑</a>
+      </div>
+    </aside>
+  </div>
+  <div class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

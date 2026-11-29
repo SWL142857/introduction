@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Writing &amp; Research Notes · Shiwei Liu</title>
+  <meta name="description" content="Research notes on LLM agents, memory systems, GraphRAG, and verifiable AI engineering by Shiwei Liu.">
+  <meta name="author" content="Shiwei Liu">
+  <meta property="og:title" content="Writing &amp; Research Notes · Shiwei Liu">
+  <meta property="og:description" content="Research notes on LLM agents, memory systems, GraphRAG, and verifiable AI engineering by Shiwei Liu.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://swl142857.github.io/introduction/notes/">
+  <link rel="canonical" href="https://swl142857.github.io/introduction/notes/">
+  <link rel="icon" type="image/jpeg" href="../assets/new-avatar.jpeg">
+  <link rel="apple-touch-icon" href="../assets/new-avatar.jpeg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap">
+  <link rel="stylesheet" href="../assets/site.css">
+  <script>try{const t=localStorage.getItem('shiwei-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch{}</script>
+  <script src="../assets/site.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to notes</a>
+  <svg class="icon-defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
+    <symbol id="i-external" viewBox="0 0 24 24"><path d="M7 17 17 7M7 7h10v10"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.9 13a9 9 0 1 1-9.9-9.9A7 7 0 0 0 20.9 13Z"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+  </defs></svg>
+  <div class="reading-progress" aria-hidden="true"></div>
+  <div class="ambient ambient-one" aria-hidden="true"></div><div class="ambient ambient-two" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="wordmark" href="../" aria-label="Shiwei Liu, homepage"><img class="wordmark-avatar" src="../assets/new-avatar.jpeg" alt="" width="34" height="34"><span>Shiwei Liu<span class="wordmark-note"> / writing</span></span></a>
+      <div class="header-actions">
+        <nav class="main-nav" id="main-nav" aria-label="Main navigation">
+          <a href="../#about">About</a>
+          <a href="../#publications">Publications</a>
+          <a href="../#experience">Experience</a>
+          <a href="../#education">Education</a>
+          <a href="./" class="active" aria-current="page">Writing</a>
+          <span class="nav-indicator" aria-hidden="true"></span>
+        </nav>
+        <span class="nav-divider" aria-hidden="true"></span>
+        <button class="icon-button theme-toggle" type="button" aria-label="Switch color theme" aria-pressed="false"><svg class="icon sun"><use href="#i-sun"/></svg><svg class="icon moon"><use href="#i-moon"/></svg></button>
+        <button class="icon-button menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="main-nav"><svg class="icon"><use href="#i-menu"/></svg></button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" class="notes-shell">
+    <section class="notes-hero reveal">
+      <div class="eyebrow"><span class="small-line"></span>RESEARCH &amp; ENGINEERING NOTES<span class="section-index">14 ARTICLES</span></div>
+      <h1 class="intro-heading"><span class="hero-line"><span>Thinking in <span class="accent-text">public.<svg class="hero-underline" viewBox="0 0 220 14" preserveAspectRatio="none" aria-hidden="true"><path d="M2 10 Q 62 3, 118 8 T 218 6"/></svg></span></span></span></h1>
+      <p class="intro-lead">Field notes on LLM agents, memory architectures, retrieval-augmented reasoning, and verifiable AI engineering.</p>
+    </section>
+
+    <div class="notes-toolbar reveal" role="region" aria-label="Filter notes">
+      <div class="filter-pills" role="tablist" aria-label="Filter by category">
+        <button type="button" class="filter-pill active" data-filter="All">All</button><button type="button" class="filter-pill" data-filter="OPSD &amp; Post-Training">OPSD &amp; Post-Training</button><button type="button" class="filter-pill" data-filter="RLVR &amp; Agents">RLVR &amp; Agents</button><button type="button" class="filter-pill" data-filter="RAG &amp; Memory">RAG &amp; Memory</button><button type="button" class="filter-pill" data-filter="Systems">Systems</button><button type="button" class="filter-pill" data-filter="Learning">Learning</button>
+        <span class="filter-indicator" aria-hidden="true"></span>
+      </div>
+      <label class="notes-search-wrap">
+        <svg class="icon"><use href="#i-search"/></svg>
+        <input type="search" class="notes-search" placeholder="Search titles or tags…" aria-label="Search notes by title or tag">
+        <kbd>/</kbd>
+      </label>
+    </div>
+
+    <div class="notes-archive">
+      <section class="year-group reveal" data-year="2026">
+        <div class="year-heading"><h2>2026</h2><span>14 notes</span></div>
+        <div class="writing-list">
+        <a class="writing-item" href="./opsd-foundations-and-failure-modes/" data-category="OPSD &amp; Post-Training" data-search="opsd 精读（一）：self-distillation 的核心范式与失效边界 系统梳理 on-policy self-distillation 的奠基工作、专家轨迹对齐（dail），以及两篇揭示 thinking models 失效与 pi bias 的关键诊断论文。 opsd post-training self-distillation thinking models opsd &amp; post-training">
+          <div class="writing-meta"><time datetime="2026-11-28">Nov 2026</time><span class="writing-cat">OPSD &amp; POST-TRAINING</span></div>
+          <div class="writing-main"><h3>OPSD 精读（一）：Self-Distillation 的核心范式与失效边界</h3><p>系统梳理 On-Policy Self-Distillation 的奠基工作、专家轨迹对齐（DAIL），以及两篇揭示 Thinking Models 失效与 PI Bias 的关键诊断论文。</p><div class="writing-tags"><span>OPSD</span><span>Post-Training</span><span>Self-Distillation</span><span>Thinking Models</span></div></div>
+          <div class="writing-aside"><span class="writing-time">5 min</span><svg class="icon writing-arrow"><use href="#i-arrow"/></svg></div>
+        </a>
+        <a class="writing-item" href="./opsd-pi-design-and-agent-distillation/" data-category="OPSD &amp; Post-Training" data-search="opsd 精读（二）：特权信息设计与 multi-turn / swe agent 自蒸馏 如果给 teacher 看完整解答会引入 pi bias、甚至让多轮 agent 学坏，那 self-teacher 到底该看什么？整理 5 篇关于 pi 表征设计与 agent 自蒸馏的最新工作。 privileged information multi-turn agent swe-bench opsd opsd &amp; post-training">
+          <div class="writing-meta"><time datetime="2026-11-28">Nov 2026</time><span class="writing-cat">OPSD &amp; POST-TRAINING</span></div>
+          <div class="writing-main"><h3>OPSD 精读（二）：特权信息设计与 Multi-Turn / SWE Agent 自蒸馏</h3><p>如果给 Teacher 看完整解答会引入 PI Bias、甚至让多轮 Agent 学坏，那 Self-Teacher 到底该看什么？整理 5 篇关于 PI 表征设计与 Agent 自蒸馏的最新工作。</p><div class="writing-tags"><span>Privileged Information</span><span>Multi-Turn Agent</span><span>SWE-bench</span><span>OPSD</span></div></div>
+          <div class="writing-aside"><span class="writing-time">6 min</span><svg class="icon writing-arrow"><use href="#i-arrow"/></svg></div>
+        </a>
+        <a class="writing-item" href="./rlvr-deep-research-and-reward-hacking/" data-category="RLVR &amp; Agents" data-search="rlvr 与 agent 可靠性：动态评估、reward hacking 与作弊审计 从开放式 deep research 的动态 rubric 奖励设计，到 rlvr 与软件工程评测中悄然滋生的 reward hacking 与 agentic shortcutting 审计。 rlvr deep research reward hacking swe-bench rlvr &amp; agents">
+          <div class="writing-meta"><time datetime="2026-11-28">Nov 2026</time><span class="writing-cat">RLVR &amp; AGENTS</span></div>
+          <div class="writing-main"><h3>RLVR 与 Agent 可靠性：动态评估、Reward Hacking 与作弊审计</h3><p>从开放式 Deep Research 的动态 Rubric 奖励设计，到 RLVR 与软件工程评测中悄然滋生的 Reward Hacking 与 Agentic Shortcutting 审计。</p><div class="writing-tags"><span>RLVR</span><span>Deep Research</span><span>Reward Hacking</span><span>SWE-bench</span></div></div>
+          <div class="writing-aside"><span class="writing-time">4 min</span><svg class="icon writing-arrow"><use href="#i-arrow"/></svg></div>
+        </a>
+        <a class="writing-item" href="./self-rag-self-reflection-notes/" data-category="RAG &amp; Memory" data-search="self-rag 精读：按需检索与 reflection tokens 自我批判 重读经典工作 self-rag：如何用可学习的 reflection tokens 让单个语言模型自主决定何时检索、是否采信证据以及何时自我批判，并与全局纠错型 agentic rag 形成对照。 self-rag agentic rag self-reflection factuality rag &amp; memory">
+          <div class="writing-meta"><time datetime="2026-11-28">Nov 2026</time><span class="writing-cat">RAG &amp; MEMORY</span></div>
+          <div class="writing-main"><h3>Self-RAG 精读：按需检索与 Reflection Tokens 自我批判</h3><p>重读经典工作 Self-RAG：如何用可学习的 Reflection Tokens 让单个语言模型自主决定何时检索、是否采信证据以及何时自我批判，并与全局纠错型 Agentic RAG 形成对照。</p><div class="writing-tags"><span>Self-RAG</span><span>Agentic RAG</span><span>Self-Reflection</span><span>Factuality</span></div></div>
+          <div class="writing-aside"><span class="writing-time">2 min</span><svg class="icon writing-arrow"><use href="#i-arrow"/></svg></div>
+        </a>
+        <a class="writing-item" href="./agent-memory-graph-systems/" data-category="RAG &amp; Memory" data-search="agent memory 与图记忆系统：从论文到招聘场景 agent 的能力不只取决于单次推理，还取决于它能不能在长期交互中保留有用经验。memory 研究试图回答一个朴素但困难的问题：系统到底应该记住什么、怎么记、什么时候取出来、如何避免记错。 agent memory graph multi-agent rag &amp; memory">
+          <div class="writing-meta"><time datetime="2026-06-17">Jun 2026</time><span class="writing-cat">RAG &amp; MEMORY</span></div>
+          <div class="writing-main"><h3>Agent Memory 与图记忆系统：从论文到招聘场景</h3><p>Agent 的能力不只取决于单次推理，还取决于它能不能在长期交互中保留有用经验。Memory 研究试图回答一个朴素但困难的问题：系统到底应该记住什么、怎么记、什么时候取出来、如何避免记错。</p><div class="writing-tags"><span>Agent</span><span>Memory</span><span>Graph</span><span>Multi-agent</span></div></div>
+          <div class="writing-aside"><span class="writing-time">4 min</span><svg class="icon writing-arrow"><use href="#i-arrow"/></svg></div>
+        </a>
+        <a class="writing-item" href="./ai-video-storage-research/" data-category="Systems" data-search="ai 视频存储系统调研：从 cctv 到城市级视觉智能 城市级视频监控正在从“录像留存系统”变成“视觉智能基础设施”。当摄像头数量进入十万级、视频分辨率进入 4k/8k、ai 分析从事后检索变成实时推理时，传统 nvr/san 架构就会被存储成本… storage video ai smart city systems systems">
+          <div class="writing-meta"><time datetime="2026-06-17">Jun 2026</time><span class="writing-cat">SYSTEMS</span></div>
+          <div class="writing-main"><h3>AI 视频存储系统调研：从 CCTV 到城市级视觉智能</h3><p>城市级视频监控正在从“录像留存系统”变成“视觉智能基础设施”。当摄像头数量进入十万级、视频分辨率进入 4K/8K、AI 分析从事后检索变成实时推理时，传统 NVR/SAN 架构就会被存储成本…</p><div class="writing-tags"><span>Storage</span><span>Video AI</span><span>Smart City</span><span>Systems</span></div></div>
+          <div class="writing-aside"><span class="writing-time">3 min</span><svg class="icon writing-arrow"><use href="#i-arrow"/></svg></div>
+        </a>
+        <a class="writing-item" href="./data-mining-experiment-line/" data-category="Learning" data-search="数据挖掘实验线：从房价预测到合同审阅 这不是一个单独项目，而是一组跨越传统机器学习、集成学习、结果分析与大模型合同审阅的实验。它们放在一起，恰好呈现出一个变化：数据挖掘正在从“训练模型”扩展到“设计可验证的 ai 工作流”。 data mining machine learning llm application experiment learning">
+          <div class="writing-meta"><time datetime="2026-06-17">Jun 2026</time><span class="writing-cat">LEARNING</span></div>
+          <div class="writing-main"><h3>数据挖掘实验线：从房价预测到合同审阅</h3><p>这不是一个单独项目，而是一组跨越传统机器学习、集成学习、结果分析与大模型合同审阅的实验。它们放在一起，恰好呈现出一个变化：数据挖掘正在从“训练模型”扩展到“设计可验证的 AI 工作流”。</p><div class="writing-tags"><span>Data Mining</span><span>Machine Learning</span><span>LLM Application</span><span>Experiment</span></div></div>
+          <div class="writing-aside"><span class="writing-time">2 min</span><svg class="icon writing-arrow"><use href="#i-arrow"/></svg></div>
+        </a>
+        <a class="writing-item" href="./engineering-project-retrospective/" data-category="Systems" data-search="工程项目复盘：从 demo 到可审计系统 招聘 agent、图记忆 rag、文献挖掘、交互式工具和数据系统看起来相差很远，但它们在工程上会遇到同一个问题：一个 demo 如何变成可审计、可复现、可交接的系统？ project agent workflow reproducibility product engineering systems">
+          <div class="writing-meta"><time datetime="2026-06-17">Jun 2026</time><span class="writing-cat">SYSTEMS</span></div>
+          <div class="writing-main"><h3>工程项目复盘：从 Demo 到可审计系统</h3><p>招聘 Agent、图记忆 RAG、文献挖掘、交互式工具和数据系统看起来相差很远，但它们在工程上会遇到同一个问题：一个 Demo 如何变成可审计、可复现、可交接的系统？</p><div class="writing-tags"><span>Project</span><span>Agent Workflow</span><span>Reproducibility</span><span>Product Engineering</span></div></div>
+          <div class="writing-aside"><span class="writing-time">3 min</span><svg class="icon writing-arrow"><use href="#i-arrow"/></svg></div>
+        </a>
+        <a class="writing-item" href="./llm-systems-learning-roadmap/" data-category="Learning" data-search="llm systems 学习路线：从 minitorch 到 rlhf 如果只停留在 api 调用层，大模型很像一个黑盒服务：传 prompt，等返回。但 llm systems 学习的价值在于把这个黑盒拆开：自动微分怎么跑、cuda kernel 怎么写、tr… llm systems cuda distributed training rlhf learning">
+          <div class="writing-meta"><time datetime="2026-06-17">Jun 2026</time><span class="writing-cat">LEARNING</span></div>
+          <div class="writing-main"><h3>LLM Systems 学习路线：从 MiniTorch 到 RLHF</h3><p>如果只停留在 API 调用层，大模型很像一个黑盒服务：传 prompt，等返回。但 LLM Systems 学习的价值在于把这个黑盒拆开：自动微分怎么跑、CUDA kernel 怎么写、Tr…</p><div class="writing-tags"><span>LLM Systems</span><span>CUDA</span><span>Distributed Training</span><span>RLHF</span></div></div>
+          <div class="writing-aside"><span class="writing-time">3 min</span><svg class="icon writing-arrow"><use href="#i-arrow"/></svg></div>
+        </a>
+        <a class="writing-item" href="./ml-courses-to-research-foundation/" data-category="Learning" data-search="从机器学习课程到科研底座：我的基础能力路线 科研和项目做久了，很容易被最新名词牵着走。但回头看，真正支撑长期研究能力的，还是那些基础课程：机器学习、图学习、视觉、强化学习、图形学、编译和系统。 machine learning deep learning graph learning computer vision learning">
+          <div class="writing-meta"><time datetime="2026-06-17">Jun 2026</time><span class="writing-cat">LEARNING</span></div>
+          <div class="writing-main"><h3>从机器学习课程到科研底座：我的基础能力路线</h3><p>科研和项目做久了，很容易被最新名词牵着走。但回头看，真正支撑长期研究能力的，还是那些基础课程：机器学习、图学习、视觉、强化学习、图形学、编译和系统。</p><div class="writing-tags"><span>Machine Learning</span><span>Deep Learning</span><span>Graph Learning</span><span>Computer Vision</span></div></div>
+          <div class="writing-aside"><span class="writing-time">3 min</span><svg class="icon writing-arrow"><use href="#i-arrow"/></svg></div>
+        </a>
+        <a class="writing-item" href="./rag-graphrag-research-notes/" data-category="RAG &amp; Memory" data-search="rag 到 graphrag：我的检索增强生成研究笔记 rag 的朴素版本很容易理解：先检索，再生成。但真正做复杂问答时，会很快遇到几个问题：检索证据不完整、问题需要多跳推理、文档结构被分块破坏、模型把局部证据拼成错误答案、评估指标无法解释失败原… rag graphrag multi-hop qa evaluation rag &amp; memory">
+          <div class="writing-meta"><time datetime="2026-06-17">Jun 2026</time><span class="writing-cat">RAG &amp; MEMORY</span></div>
+          <div class="writing-main"><h3>RAG 到 GraphRAG：我的检索增强生成研究笔记</h3><p>RAG 的朴素版本很容易理解：先检索，再生成。但真正做复杂问答时，会很快遇到几个问题：检索证据不完整、问题需要多跳推理、文档结构被分块破坏、模型把局部证据拼成错误答案、评估指标无法解释失败原…</p><div class="writing-tags"><span>RAG</span><span>GraphRAG</span><span>Multi-hop QA</span><span>Evaluation</span></div></div>
+          <div class="writing-aside"><span class="writing-time">4 min</span><svg class="icon writing-arrow"><use href="#i-arrow"/></svg></div>
+        </a>
+        <a class="writing-item" href="./rel-llm-tog-graph-reasoning/" data-category="RAG &amp; Memory" data-search="rel-llm 与 tog：关系表上的图推理路线 关系数据库本身就是一种图。表是节点类型，行是实体，外键是边，时间戳提供演化顺序。rel-llm 和 tog-style reasoning 的核心问题是：能不能让大模型在这种结构上做可解释的… rel-llm tog graph reasoning relational learning rag &amp; memory">
+          <div class="writing-meta"><time datetime="2026-06-17">Jun 2026</time><span class="writing-cat">RAG &amp; MEMORY</span></div>
+          <div class="writing-main"><h3>Rel-LLM 与 ToG：关系表上的图推理路线</h3><p>关系数据库本身就是一种图。表是节点类型，行是实体，外键是边，时间戳提供演化顺序。Rel-LLM 和 ToG-style reasoning 的核心问题是：能不能让大模型在这种结构上做可解释的…</p><div class="writing-tags"><span>Rel-LLM</span><span>ToG</span><span>Graph Reasoning</span><span>Relational Learning</span></div></div>
+          <div class="writing-aside"><span class="writing-time">3 min</span><svg class="icon writing-arrow"><use href="#i-arrow"/></svg></div>
+        </a>
+        <a class="writing-item" href="./reproductive-ai-literature-mining/" data-category="Systems" data-search="一次可复现的生殖医学 ai 文献挖掘流程 这个项目的目标很具体：整理 2022-2026 年发表、2025 年影响因子大于 10、主题属于妇产科学/生殖医学并明确涉及 ai 技术的论文，最终输出固定 5 列 csv： data mining literature review reproducibility medical ai systems">
+          <div class="writing-meta"><time datetime="2026-06-17">Jun 2026</time><span class="writing-cat">SYSTEMS</span></div>
+          <div class="writing-main"><h3>一次可复现的生殖医学 AI 文献挖掘流程</h3><p>这个项目的目标很具体：整理 2022-2026 年发表、2025 年影响因子大于 10、主题属于妇产科学/生殖医学并明确涉及 AI 技术的论文，最终输出固定 5 列 CSV：</p><div class="writing-tags"><span>Data Mining</span><span>Literature Review</span><span>Reproducibility</span><span>Medical AI</span></div></div>
+          <div class="writing-aside"><span class="writing-time">3 min</span><svg class="icon writing-arrow"><use href="#i-arrow"/></svg></div>
+        </a>
+        <a class="writing-item" href="./vibe-coding-tool-making/" data-category="Systems" data-search="vibe coding 与工具化表达：从想法到可交互作品 vibe coding 不是“让 ai 帮我写代码”这么简单。更准确地说，它是一种把模糊想法、需求文档、设计、实现、测试和视觉迭代压缩到同一条对话流里的工作方式。 vibe coding tool making frontend design systems">
+          <div class="writing-meta"><time datetime="2026-06-17">Jun 2026</time><span class="writing-cat">SYSTEMS</span></div>
+          <div class="writing-main"><h3>Vibe Coding 与工具化表达：从想法到可交互作品</h3><p>Vibe Coding 不是“让 AI 帮我写代码”这么简单。更准确地说，它是一种把模糊想法、需求文档、设计、实现、测试和视觉迭代压缩到同一条对话流里的工作方式。</p><div class="writing-tags"><span>Vibe Coding</span><span>Tool Making</span><span>Frontend</span><span>Design</span></div></div>
+          <div class="writing-aside"><span class="writing-time">3 min</span><svg class="icon writing-arrow"><use href="#i-arrow"/></svg></div>
+        </a>
+        </div>
+      </section>
+      <div class="notes-empty" hidden>
+        <p>No notes matched your filter.</p>
+        <button type="button" class="primary-button" data-reset-notes>Show all notes</button>
+      </div>
+    </div>
+
+    <footer class="site-footer notes-footer"><p>© 2026 Shiwei Liu <span>·</span> 14 Notes</p><a href="../">Back to homepage <span aria-hidden="true">→</span></a></footer>
+  </main>
+</body>
+</html>

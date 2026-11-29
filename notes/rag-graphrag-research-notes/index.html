@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>RAG 到 GraphRAG：我的检索增强生成研究笔记 · Shiwei Liu</title>
+  <meta name="description" content="RAG 的朴素版本很容易理解：先检索，再生成。但真正做复杂问答时，会很快遇到几个问题：检索证据不完整、问题需要多跳推理、文档结构被分块破坏、模型把局部证据拼成错误答案、评估指标无法解释失败原…">
+  <meta name="author" content="Shiwei Liu">
+  <meta property="og:title" content="RAG 到 GraphRAG：我的检索增强生成研究笔记 · Shiwei Liu">
+  <meta property="og:description" content="RAG 的朴素版本很容易理解：先检索，再生成。但真正做复杂问答时，会很快遇到几个问题：检索证据不完整、问题需要多跳推理、文档结构被分块破坏、模型把局部证据拼成错误答案、评估指标无法解释失败原…">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://swl142857.github.io/introduction/notes/rag-graphrag-research-notes/">
+  <link rel="canonical" href="https://swl142857.github.io/introduction/notes/rag-graphrag-research-notes/">
+  <link rel="icon" type="image/jpeg" href="../../assets/new-avatar.jpeg">
+  <link rel="apple-touch-icon" href="../../assets/new-avatar.jpeg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap">
+  <link rel="stylesheet" href="../../assets/site.css">
+  <script>try{const t=localStorage.getItem('shiwei-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch{}</script>
+  <script src="../../assets/site.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to article</a>
+  <svg class="icon-defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
+    <symbol id="i-external" viewBox="0 0 24 24"><path d="M7 17 17 7M7 7h10v10"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.9 13a9 9 0 1 1-9.9-9.9A7 7 0 0 0 20.9 13Z"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+  </defs></svg>
+  <div class="reading-progress" aria-hidden="true"></div>
+  <div class="ambient ambient-one" aria-hidden="true"></div><div class="ambient ambient-two" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="wordmark" href="../../" aria-label="Shiwei Liu, homepage"><img class="wordmark-avatar" src="../../assets/new-avatar.jpeg" alt="" width="34" height="34"><span>Shiwei Liu<span class="wordmark-note"> / notes</span></span></a>
+      <span class="header-article-title" aria-hidden="true">RAG 到 GraphRAG：我的检索增强生成研究笔记</span>
+      <div class="header-actions">
+        <nav class="main-nav" id="main-nav" aria-label="Main navigation">
+          <a href="../">All Notes</a>
+          <a href="../../">Homepage</a>
+          <span class="nav-indicator" aria-hidden="true"></span>
+        </nav>
+        <span class="nav-divider" aria-hidden="true"></span>
+        <button class="icon-button theme-toggle" type="button" aria-label="Switch color theme" aria-pressed="false"><svg class="icon sun"><use href="#i-sun"/></svg><svg class="icon moon"><use href="#i-moon"/></svg></button>
+        <button class="icon-button menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="main-nav"><svg class="icon"><use href="#i-menu"/></svg></button>
+      </div>
+    </div>
+  </header>
+
+  <div class="reader-shell">
+    <main id="main" class="article-main">
+      <a class="back-link" href="../"><svg class="icon"><use href="#i-arrow"/></svg><span>All Notes</span></a>
+      <header class="article-header reveal">
+        <div class="article-meta">
+          <span class="writing-cat">RAG &amp; MEMORY</span>
+          <time datetime="2026-06-17">Jun 17, 2026</time>
+          <span>4 min read</span>
+        </div>
+        <h1>RAG 到 GraphRAG：我的检索增强生成研究笔记</h1>
+        <div class="article-tags"><span>RAG</span><span>GraphRAG</span><span>Multi-hop QA</span><span>Evaluation</span></div>
+      </header>
+
+      <article class="article-body reveal">
+        <p>RAG 的朴素版本很容易理解：先检索，再生成。但真正做复杂问答时，会很快遇到几个问题：检索证据不完整、问题需要多跳推理、文档结构被分块破坏、模型把局部证据拼成错误答案、评估指标无法解释失败原因。</p>
+<p>把基础管线、多跳问答、推理树、GraphRAG 与效率实验放在一起，可以看见一条清楚的升级路线：先让系统工程可用，再让中间过程可检查，最后让结构真正参与检索与推理。</p>
+<h2 id="sec-1">基础 RAG：先把管线做完整<a class="heading-anchor" href="#sec-1" aria-label="Link to 基础 RAG：先把管线做完整">#</a></h2>
+<p>RAG 的基础管线可以拆成五步：</p>
+<ol><li>数据加载：PDF、Markdown、网页、表格、JSONL 等不同来源进入统一文档表示。</li><li>文本切分：chunk size、overlap、句子边界、标题层级和元数据一起决定召回质量。</li><li>向量索引：embedding 模型、向量库、距离函数和索引参数决定检索效率。</li><li>检索增强：query rewriting、hybrid search、rerank、Top-K 策略影响证据质量。</li><li>生成评估：答案格式、引用证据、失败案例和指标决定系统是否可信。</li></ol>
+<p>这部分最容易踩的坑是过早追求“高级框架”。如果数据切分混乱、元数据缺失、评估集不稳定，再复杂的 Agentic RAG 也只是把错误包装得更精致。</p>
+<h2 id="sec-2">多跳问答：问题不是检索一次能解决的<a class="heading-anchor" href="#sec-2" aria-label="Link to 多跳问答：问题不是检索一次能解决的">#</a></h2>
+<p>HotpotQA、2WikiMultihopQA、MuSiQue 这类任务的难点在于答案需要跨多个事实节点。普通 Top-K 检索经常只召回其中一跳，于是生成模型要么猜，要么把无关证据硬连起来。</p>
+<p><code>LoCoRAG/</code> 的管线更强调多步执行：</p>
+<ul><li>检索服务提供统一 <code>/retrieve</code> 接口。</li><li>RAG pipeline 负责多步 query、事实抽取和答案生成。</li><li>批量预测脚本支持断点续跑。</li><li>评估脚本同时计算 EM、F1、cover EM、ROUGE-L 和 LLM judge。</li></ul>
+<p>这种结构的好处是把“检索器”和“推理器”解耦。检索器只负责给候选证据，推理器负责决定是否继续查、如何重写问题、如何聚合答案。</p>
+<h2 id="sec-3">RT-RAG：把问题拆成推理树<a class="heading-anchor" href="#sec-3" aria-label="Link to RT-RAG：把问题拆成推理树">#</a></h2>
+<p><code>RT-RAG/</code> 的核心思想是把复杂多跳问题显式拆成二叉推理树。树里的节点对应子问题，叶子节点面向更局部的事实检索，内部节点负责组合和改写。</p>
+<p>我觉得这个方法的价值在于两个词：显式和自底向上。</p>
+<ul><li>显式：把“模型脑中隐含的分解”外化成结构，方便检查和调试。</li><li>自底向上：先解决局部子问题，再合成上层答案，减少一次性推理的漂移。</li></ul>
+<p>从工程角度看，树状 RAG 也带来新问题：树怎么生成、错误分解如何纠正、多个候选树如何选择、每个节点检索多少证据才合适。这些问题不能只靠 prompt，要配合评估和可视化。</p>
+<h2 id="sec-4">GraphRAG：让结构参与检索和推理<a class="heading-anchor" href="#sec-4" aria-label="Link to GraphRAG：让结构参与检索和推理">#</a></h2>
+<p>GraphRAG 的关键不是“把文档变成图”这么简单，而是让图结构真正改变检索路径。一个有用的 GraphRAG 系统至少要回答：</p>
+<ul><li>实体和关系怎么抽取？</li><li>Schema 是固定的、演化的，还是弱约束的？</li><li>图中有哪些层：实体、关系、关键词、社区、摘要？</li><li>查询如何落到子图，而不是全图漫游？</li><li>图证据如何进入生成模型？</li></ul>
+<p><code>youtu-graphrag/</code> 给了一个很好的方向：Schema 引导的层次化知识树、结构语义双重感知的社区检测、Agentic Decomposer、迭代检索和统一配置。它强调跨领域迁移时减少人工干预，也强调成本和精度的 Pareto 改进。</p>
+<p>这里的重点是：图不是为了炫技，而是为了把知识组织成可导航结构。实体图、社区摘要、关键词索引和子问题分解需要协同工作。</p>
+<h2 id="sec-5">评估：别只看一个 F1<a class="heading-anchor" href="#sec-5" aria-label="Link to 评估：别只看一个 F1">#</a></h2>
+<p>RAG 评估最危险的地方是只看最终答案。一个错误答案背后可能有很多原因：</p>
+<ul><li>问题分解错了。</li><li>检索没有召回关键证据。</li><li>召回了证据但 rerank 排太后。</li><li>生成模型忽略了证据。</li><li>答案表达和标准答案不一致。</li><li>LLM judge 本身不稳定。</li></ul>
+<p>所以我更喜欢把评估拆成几层：</p>
+<ul><li>Retrieval recall：关键证据有没有出现。</li><li>Cover EM：答案所需证据是否被覆盖。</li><li>Answer F1 / EM：最终答案是否匹配。</li><li>LLM accuracy：语义是否正确。</li><li>Case analysis：失败案例属于哪一类。</li></ul>
+<p><code>result analysis/</code> 和 <code>Efficiency/efficiency_experiment/</code> 中的 summary 文件，正好可以继续发展成一套 RAG 评估模板。</p>
+<h2 id="sec-6">我的阶段性判断<a class="heading-anchor" href="#sec-6" aria-label="Link to 我的阶段性判断">#</a></h2>
+<p>RAG 的发展可以理解为三次升级：</p>
+<ol><li>从“把文档塞给模型”升级到“可检索的外部知识库”。</li><li>从“单次检索”升级到“多步检索和问题分解”。</li><li>从“向量相似度”升级到“结构化图导航和可解释证据链”。</li></ol>
+<p>未来继续做这条线时，我会优先关注三个问题：</p>
+<ul><li>如何让图构建更便宜、更稳定？</li><li>如何让多跳检索的中间状态可检查？</li><li>如何建立能解释错误来源的评估体系？</li></ul>
+      </article>
+
+      <nav class="article-pager reveal" aria-label="More notes">
+        <a class="pager-card prev" href="../ml-courses-to-research-foundation/"><span class="pager-dir">← Previous</span><strong>从机器学习课程到科研底座：我的基础能力路线</strong></a>
+        <a class="pager-card next" href="../rel-llm-tog-graph-reasoning/"><span class="pager-dir">Next →</span><strong>Rel-LLM 与 ToG：关系表上的图推理路线</strong></a>
+      </nav>
+
+      <footer class="site-footer notes-footer"><p>© 2026 Shiwei Liu <span>·</span> Research Notes</p><a href="../">All Notes <span aria-hidden="true">→</span></a></footer>
+    </main>
+
+    <aside class="article-toc" aria-label="Table of contents">
+      <div class="toc-label">ON THIS PAGE</div>
+      <nav class="toc-nav">
+        <a href="#sec-1" class="toc-link level-2">基础 RAG：先把管线做完整</a>
+          <a href="#sec-2" class="toc-link level-2">多跳问答：问题不是检索一次能解决的</a>
+          <a href="#sec-3" class="toc-link level-2">RT-RAG：把问题拆成推理树</a>
+          <a href="#sec-4" class="toc-link level-2">GraphRAG：让结构参与检索和推理</a>
+          <a href="#sec-5" class="toc-link level-2">评估：别只看一个 F1</a>
+          <a href="#sec-6" class="toc-link level-2">我的阶段性判断</a>
+        <span class="toc-indicator" aria-hidden="true"></span>
+      </nav>
+      <div class="toc-actions">
+        <a href="../">← All Notes</a>
+        <a href="#main">Top ↑</a>
+      </div>
+    </aside>
+  </div>
+  <div class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

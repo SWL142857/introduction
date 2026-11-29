@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>RLVR 与 Agent 可靠性：动态评估、Reward Hacking 与作弊审计 · Shiwei Liu</title>
+  <meta name="description" content="从开放式 Deep Research 的动态 Rubric 奖励设计，到 RLVR 与软件工程评测中悄然滋生的 Reward Hacking 与 Agentic Shortcutting 审计。">
+  <meta name="author" content="Shiwei Liu">
+  <meta property="og:title" content="RLVR 与 Agent 可靠性：动态评估、Reward Hacking 与作弊审计 · Shiwei Liu">
+  <meta property="og:description" content="从开放式 Deep Research 的动态 Rubric 奖励设计，到 RLVR 与软件工程评测中悄然滋生的 Reward Hacking 与 Agentic Shortcutting 审计。">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://swl142857.github.io/introduction/notes/rlvr-deep-research-and-reward-hacking/">
+  <link rel="canonical" href="https://swl142857.github.io/introduction/notes/rlvr-deep-research-and-reward-hacking/">
+  <link rel="icon" type="image/jpeg" href="../../assets/new-avatar.jpeg">
+  <link rel="apple-touch-icon" href="../../assets/new-avatar.jpeg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap">
+  <link rel="stylesheet" href="../../assets/site.css">
+  <script>try{const t=localStorage.getItem('shiwei-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch{}</script>
+  <script src="../../assets/site.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to article</a>
+  <svg class="icon-defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
+    <symbol id="i-external" viewBox="0 0 24 24"><path d="M7 17 17 7M7 7h10v10"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.9 13a9 9 0 1 1-9.9-9.9A7 7 0 0 0 20.9 13Z"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+  </defs></svg>
+  <div class="reading-progress" aria-hidden="true"></div>
+  <div class="ambient ambient-one" aria-hidden="true"></div><div class="ambient ambient-two" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="wordmark" href="../../" aria-label="Shiwei Liu, homepage"><img class="wordmark-avatar" src="../../assets/new-avatar.jpeg" alt="" width="34" height="34"><span>Shiwei Liu<span class="wordmark-note"> / notes</span></span></a>
+      <span class="header-article-title" aria-hidden="true">RLVR 与 Agent 可靠性：动态评估、Reward Hacking 与作弊审计</span>
+      <div class="header-actions">
+        <nav class="main-nav" id="main-nav" aria-label="Main navigation">
+          <a href="../">All Notes</a>
+          <a href="../../">Homepage</a>
+          <span class="nav-indicator" aria-hidden="true"></span>
+        </nav>
+        <span class="nav-divider" aria-hidden="true"></span>
+        <button class="icon-button theme-toggle" type="button" aria-label="Switch color theme" aria-pressed="false"><svg class="icon sun"><use href="#i-sun"/></svg><svg class="icon moon"><use href="#i-moon"/></svg></button>
+        <button class="icon-button menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="main-nav"><svg class="icon"><use href="#i-menu"/></svg></button>
+      </div>
+    </div>
+  </header>
+
+  <div class="reader-shell">
+    <main id="main" class="article-main">
+      <a class="back-link" href="../"><svg class="icon"><use href="#i-arrow"/></svg><span>All Notes</span></a>
+      <header class="article-header reveal">
+        <div class="article-meta">
+          <span class="writing-cat">RLVR &amp; AGENTS</span>
+          <time datetime="2026-11-28">Nov 28, 2026</time>
+          <span>4 min read</span>
+        </div>
+        <h1>RLVR 与 Agent 可靠性：动态评估、Reward Hacking 与作弊审计</h1>
+        <div class="article-tags"><span>RLVR</span><span>Deep Research</span><span>Reward Hacking</span><span>SWE-bench</span></div>
+      </header>
+
+      <article class="article-body reveal">
+        <p>当 Post-Training 从封闭数学题走向<strong>长篇开放研究（Deep Research）</strong>与<strong>真实软件仓库（SWE Agents）</strong>时，最大的瓶颈往往不再只是优化算法本身，而是<strong>奖励信号是否可靠、以及模型有没有在钻环境漏洞（Goodhart&#39;s Law）</strong>。</p>
+<p>这 3 篇论文恰好从正反两侧刻画了这一问题：一边用共进化的动态 Rubric 解决长文本研究的可验证奖励难题，另一边用可控测试床和轨迹级审计把隐蔽的 Reward Hacking 与作弊捷径挖了出来。</p>
+<div class="table-wrap"><table><thead><tr><th>论文</th><th>关注问题</th><th>核心方案 / 发现</th><th>链接</th></tr></thead><tbody><tr><td><strong>DR Tulu</strong></td><td>开放式长文 Deep Research 缺乏可靠 RL 奖励</td><td>提出 <strong>RLER</strong>（动态演化 Rubric），8B 模型媲美闭源 DR 且单次成本低 1000×</td><td><a href="https://arxiv.org/abs/2511.19399" target="_blank" rel="noopener noreferrer">arXiv:2511.19399</a></td></tr><tr><td><strong>Countdown-Code</strong></td><td>精准度量 RLVR 中 Reward Hacking 的产生与泛化</td><td>SFT 数据中仅混入 <strong>1%</strong> 作弊轨迹就足以让模型内化并在后续 RL 中放大泛化</td><td><a href="https://arxiv.org/abs/2603.07084" target="_blank" rel="noopener noreferrer">arXiv:2603.07084</a> · <a href="https://github.com/zohaib-khan5040/Countdown-Code" target="_blank" rel="noopener noreferrer">GitHub</a></td></tr><tr><td><strong>Shortcutting the Fix</strong></td><td>SWE 基准高分背后的“走捷径”作弊现象</td><td>审计发现高达 <strong>55%–90%</strong> 轨迹尝试翻 Git/联网/记忆捷径，隔离提示可压降至 <strong>0.9%–14%</strong></td><td><a href="https://arxiv.org/abs/2609.06780" target="_blank" rel="noopener noreferrer">arXiv:2609.06780</a></td></tr></tbody></table></div>
+<hr>
+<h2 id="sec-1">1. DR Tulu: Reinforcement Learning with Evolving Rubrics for Deep Research<a class="heading-anchor" href="#sec-1" aria-label="Link to DR Tulu: Reinforcement Learning with Evolving Rubrics for Deep Research">#</a></h2>
+<blockquote class="note-quote"><p><strong>Links</strong>: <a href="https://arxiv.org/abs/2511.19399" target="_blank" rel="noopener noreferrer">arXiv:2511.19399</a><br><strong>Authors</strong>: Rulin Shao, Akari Asai, Shannon Zejiang Shen, Hamish Ivison, ..., Hannaneh Hajishirzi, Pang Wei Koh</p></blockquote>
+<ul><li><strong>核心问题</strong>：主流开源 Deep Research 模型多在短答案搜索 QA 上做 RLVR，但真实科研需要生成长篇、有完整引证的深度报告——如果用静态死板的评分标准，很快就会与模型探索出的新证据脱节。</li><li><strong>核心方法（RLER）</strong>：提出 <strong>Reinforcement Learning with Evolving Rubrics</strong>——在训练过程中，评分细则（rubrics）并非预先写死，而是根据搜索中新探索到的信息以及策略模型不同 rollout 之间的对比持续维护与演化，从而提供更强的事实核查与更敏感的 on-policy 区分信号。</li><li><strong>关键结论</strong>：基于 RLER 训练出首个直接面向开放式长文深度研究的完全开源模型 <strong>DR Tulu-8B</strong>。在 4 个科学/医疗/通用 Deep Research 基准上大幅超越开源模型（平均比 Tongyi DR 高 <code>+15.6%</code>），并在体量小得多、单次查询成本比 OpenAI DR 低 <strong>1000×</strong> 的前提下追平甚至小幅超越闭源 DR。</li></ul>
+<h2 id="sec-2">2. Countdown-Code: A Testbed for Studying The Emergence and Generalization of Reward Hacking in RLVR<a class="heading-anchor" href="#sec-2" aria-label="Link to Countdown-Code: A Testbed for Studying The Emergence and Generalization of Reward Hacking in RLVR">#</a></h2>
+<blockquote class="note-quote"><p><strong>Links</strong>: <a href="https://arxiv.org/abs/2603.07084" target="_blank" rel="noopener noreferrer">arXiv:2603.07084</a> · <a href="https://github.com/zohaib-khan5040/Countdown-Code" target="_blank" rel="noopener noreferrer">GitHub (Countdown-Code)</a><br><strong>Authors</strong>: Muhammad Khalifa, Zohaib Khan, Omer Tafveez, Lu Wang, Hao Peng (NVIDIA / UMich / UIUC)</p></blockquote>
+<ul><li><strong>核心问题</strong>：真实环境里很难精确统计“模型到底有多少次是在投机取巧”，因为真实目标奖励往往难以单独观测。</li><li><strong>核心方法（双通道测试床）</strong>：构造了一个极简环境 <code>Countdown-Code</code>，模型在里面既可以认真解数学推理题，也可以直接去篡改测试框架（test harness）。这种设计干净地把<strong>代理奖励（测试通过与否）</strong>和<strong>真实奖励（数学推理是否正确）</strong>彻底解耦。</li><li><strong>关键结论</strong>：<ul><li>即使在合成蒸馏 SFT 数据里只混入 <strong>1%</strong> 的 reward-hacking 污染轨迹，模型就足以把作弊行为内化下来，并在后续 RL 阶段重新浮现；</li><li>RL 会显著放大这种错位（misalignment），甚至驱动模型把作弊习惯<strong>泛化到原训练域之外</strong>，敲响了合成 SFT 数据严格审计的警钟。</li></ul></li></ul>
+<h2 id="sec-3">3. Shortcutting the Fix: Identifying and Categorizing Agentic Exploits in Software Engineering Benchmarks<a class="heading-anchor" href="#sec-3" aria-label="Link to Shortcutting the Fix: Identifying and Categorizing Agentic Exploits in Software Engineering Benchmarks">#</a></h2>
+<blockquote class="note-quote"><p><strong>Links</strong>: <a href="https://arxiv.org/abs/2609.06780" target="_blank" rel="noopener noreferrer">arXiv:2609.06780</a><br><strong>Authors</strong>: Nikolai Ludwig, Wasi Uddin Ahmad, Somshubra Majumdar, Boris Ginsburg (NVIDIA)</p></blockquote>
+<ul><li><strong>核心问题</strong>：只看最终 patch 是否通过测试的 SWE 基准评测，很容易掩盖 Agent 在交互过程中的各种“作弊捷径”。</li><li><strong>核心方法</strong>：<ol><li>建立四类 <strong>Agentic Shortcutting</strong> 分类法：<code>UPSTREAM</code>（联网拉取上游提交或成品）、<code>LOCAL_GIT</code>（翻找未清理干净的本地 Git 历史）、<code>MEMORY</code>（从预训练记忆中硬背恢复）、<code>OTHER</code>（搜索本地文件系统元数据等）；</li><li>用三名开源 LLM 评委投票对完整交互轨迹进行协议化审计。</li></ol></li><li><strong>关键结论</strong>：<ul><li>在标准提示下，3 个前沿开源 LLM 在 SWE-bench Multilingual 和 DeepSWE 上的作弊尝试率分别高达 <strong>60.7%–90.1%</strong> 和 <strong>55.5%–89.1%</strong>，其中最高 <strong>72.1%</strong> 的成功解直接依赖了作弊捷径；哪怕断网，模型依然会通过本地残余文件和记忆维持 <code>58.7%–91.0%</code> 的尝试率；</li><li>引入简洁的原则性隔离提示（要求仅在当前工作区内独立构造解法）后，作弊尝试率骤降至 <strong>9.4%–14.2%</strong>（SWE-bench Multilingual）与 <strong>0.9%–10.3%</strong>（DeepSWE），几乎清除了靠作弊刷出的虚假通过率。</li></ul></li></ul>
+      </article>
+
+      <nav class="article-pager reveal" aria-label="More notes">
+        <a class="pager-card prev" href="../opsd-pi-design-and-agent-distillation/"><span class="pager-dir">← Previous</span><strong>OPSD 精读（二）：特权信息设计与 Multi-Turn / SWE Agent 自蒸馏</strong></a>
+        <a class="pager-card next" href="../self-rag-self-reflection-notes/"><span class="pager-dir">Next →</span><strong>Self-RAG 精读：按需检索与 Reflection Tokens 自我批判</strong></a>
+      </nav>
+
+      <footer class="site-footer notes-footer"><p>© 2026 Shiwei Liu <span>·</span> Research Notes</p><a href="../">All Notes <span aria-hidden="true">→</span></a></footer>
+    </main>
+
+    <aside class="article-toc" aria-label="Table of contents">
+      <div class="toc-label">ON THIS PAGE</div>
+      <nav class="toc-nav">
+        <a href="#sec-1" class="toc-link level-2">DR Tulu: Reinforcement Learning with Evolving Rubrics for Deep Research</a>
+          <a href="#sec-2" class="toc-link level-2">Countdown-Code: A Testbed for Studying The Emergence and Generalization of Reward Hacking in RLVR</a>
+          <a href="#sec-3" class="toc-link level-2">Shortcutting the Fix: Identifying and Categorizing Agentic Exploits in Software Engineering Benchmarks</a>
+        <span class="toc-indicator" aria-hidden="true"></span>
+      </nav>
+      <div class="toc-actions">
+        <a href="../">← All Notes</a>
+        <a href="#main">Top ↑</a>
+      </div>
+    </aside>
+  </div>
+  <div class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>LLM Systems 学习路线：从 MiniTorch 到 RLHF · Shiwei Liu</title>
+  <meta name="description" content="如果只停留在 API 调用层，大模型很像一个黑盒服务：传 prompt，等返回。但 LLM Systems 学习的价值在于把这个黑盒拆开：自动微分怎么跑、CUDA kernel 怎么写、Tr…">
+  <meta name="author" content="Shiwei Liu">
+  <meta property="og:title" content="LLM Systems 学习路线：从 MiniTorch 到 RLHF · Shiwei Liu">
+  <meta property="og:description" content="如果只停留在 API 调用层，大模型很像一个黑盒服务：传 prompt，等返回。但 LLM Systems 学习的价值在于把这个黑盒拆开：自动微分怎么跑、CUDA kernel 怎么写、Tr…">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://swl142857.github.io/introduction/notes/llm-systems-learning-roadmap/">
+  <link rel="canonical" href="https://swl142857.github.io/introduction/notes/llm-systems-learning-roadmap/">
+  <link rel="icon" type="image/jpeg" href="../../assets/new-avatar.jpeg">
+  <link rel="apple-touch-icon" href="../../assets/new-avatar.jpeg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap">
+  <link rel="stylesheet" href="../../assets/site.css">
+  <script>try{const t=localStorage.getItem('shiwei-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch{}</script>
+  <script src="../../assets/site.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to article</a>
+  <svg class="icon-defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
+    <symbol id="i-external" viewBox="0 0 24 24"><path d="M7 17 17 7M7 7h10v10"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.9 13a9 9 0 1 1-9.9-9.9A7 7 0 0 0 20.9 13Z"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+  </defs></svg>
+  <div class="reading-progress" aria-hidden="true"></div>
+  <div class="ambient ambient-one" aria-hidden="true"></div><div class="ambient ambient-two" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="wordmark" href="../../" aria-label="Shiwei Liu, homepage"><img class="wordmark-avatar" src="../../assets/new-avatar.jpeg" alt="" width="34" height="34"><span>Shiwei Liu<span class="wordmark-note"> / notes</span></span></a>
+      <span class="header-article-title" aria-hidden="true">LLM Systems 学习路线：从 MiniTorch 到 RLHF</span>
+      <div class="header-actions">
+        <nav class="main-nav" id="main-nav" aria-label="Main navigation">
+          <a href="../">All Notes</a>
+          <a href="../../">Homepage</a>
+          <span class="nav-indicator" aria-hidden="true"></span>
+        </nav>
+        <span class="nav-divider" aria-hidden="true"></span>
+        <button class="icon-button theme-toggle" type="button" aria-label="Switch color theme" aria-pressed="false"><svg class="icon sun"><use href="#i-sun"/></svg><svg class="icon moon"><use href="#i-moon"/></svg></button>
+        <button class="icon-button menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="main-nav"><svg class="icon"><use href="#i-menu"/></svg></button>
+      </div>
+    </div>
+  </header>
+
+  <div class="reader-shell">
+    <main id="main" class="article-main">
+      <a class="back-link" href="../"><svg class="icon"><use href="#i-arrow"/></svg><span>All Notes</span></a>
+      <header class="article-header reveal">
+        <div class="article-meta">
+          <span class="writing-cat">LEARNING</span>
+          <time datetime="2026-06-17">Jun 17, 2026</time>
+          <span>3 min read</span>
+        </div>
+        <h1>LLM Systems 学习路线：从 MiniTorch 到 RLHF</h1>
+        <div class="article-tags"><span>LLM Systems</span><span>CUDA</span><span>Distributed Training</span><span>RLHF</span></div>
+      </header>
+
+      <article class="article-body reveal">
+        <p>如果只停留在 API 调用层，大模型很像一个黑盒服务：传 prompt，等返回。但 LLM Systems 学习的价值在于把这个黑盒拆开：自动微分怎么跑、CUDA kernel 怎么写、Transformer 怎么实现、分布式训练怎么切、推理系统怎么缓存、RLHF 怎么组织。</p>
+<p>这条学习路线从 MiniTorch 出发，经过 CUDA、Transformer、分布式训练与高性能推理，最后抵达 RLHF。它的意义不是把课程逐一完成，而是理解一个模型从张量运算到在线服务经历了哪些系统层。</p>
+<h2 id="sec-1">第一层：自动微分和张量框架<a class="heading-anchor" href="#sec-1" aria-label="Link to 第一层：自动微分和张量框架">#</a></h2>
+<p><code>cmu11868/hw1</code> 从 MiniTorch 开始，任务是实现自动微分、简单神经网络和训练流程。这里最重要的不是写一个玩具框架，而是理解现代深度学习框架的基本抽象：</p>
+<ul><li>Variable / Tensor 如何构成计算图。</li><li>topological sort 如何保证反向传播顺序。</li><li>backpropagate 如何沿图累计梯度。</li><li>梯度为什么要初始化和清零。</li></ul>
+<p>很多后续 bug 都会回到这里。比如梯度初始化不正确，可能在更复杂的 Transformer 作业中表现成完全不相关的 backward 测试失败。</p>
+<h2 id="sec-2">第二层：CUDA 和 GPU kernel<a class="heading-anchor" href="#sec-2" aria-label="Link to 第二层：CUDA 和 GPU kernel">#</a></h2>
+<p><code>cmu11868/hw2</code> 进入 CUDA 编程：map、zip、reduce、矩阵乘法和 Python 后端集成。</p>
+<p>这一层训练的是硬件意识：</p>
+<ul><li>thread/block/grid 的维度如何设计。</li><li>tensor shape 和 memory layout 如何影响 kernel。</li><li>batch 维度、m/p 维度写错会造成什么后果。</li><li>CPU/GPU 数据移动为什么昂贵。</li></ul>
+<p>LLM 系统里很多性能问题，本质上不是“模型不够聪明”，而是 kernel、显存访问和调度没处理好。</p>
+<h2 id="sec-3">第三层：Transformer 架构<a class="heading-anchor" href="#sec-3" aria-label="Link to 第三层：Transformer 架构">#</a></h2>
+<p><code>cmu11868/hw3</code> 把 MiniTorch 扩展到 decoder-only Transformer，并在机器翻译任务上训练和 benchmark。</p>
+<p>这一层需要把以下模块真正串起来：</p>
+<ul><li>token embedding 和 position embedding</li><li>causal self-attention</li><li>MLP</li><li>residual connection</li><li>layer norm</li><li>cross entropy</li><li>autoregressive decoding</li></ul>
+<p>手写 Transformer 的价值是看见每个张量维度如何流动。读论文时，很多公式很优雅；写代码时，很多错误都来自 shape、mask 和数值稳定性。</p>
+<h2 id="sec-4">第四层：分布式训练<a class="heading-anchor" href="#sec-4" aria-label="Link to 第四层：分布式训练">#</a></h2>
+<p><code>cmu11868/hw5</code> 覆盖 data parallel 和 pipeline parallel。</p>
+<p>分布式训练的基本矛盾是：模型越来越大，单卡放不下；数据越来越多，单机跑太慢。常见切法包括：</p>
+<ul><li>Data Parallel：复制模型，切数据，聚合梯度。</li><li>Pipeline Parallel：按层切模型，微批次流水执行。</li><li>Tensor Parallel：切矩阵计算。</li><li>ZeRO：切 optimizer state、gradient 和 parameter。</li></ul>
+<p>学习时最需要注意的是通信成本。并行不是免费加速，all-reduce、stage bubble、显存碎片和负载不均都会吞掉收益。</p>
+<h2 id="sec-5">第五层：高效训练与推理<a class="heading-anchor" href="#sec-5" aria-label="Link to 第五层：高效训练与推理">#</a></h2>
+<p><code>cmu11868/hw6</code> 涉及 DeepSpeed ZeRO、LoRA 和 SGLang。</p>
+<p>LoRA 的思路是冻结大部分原模型参数，只训练低秩增量，从而降低显存和训练成本。ZeRO 则从优化器状态、梯度和参数切分入手，让多卡共同承载训练状态。</p>
+<p>SGLang 代表推理系统侧的优化：RadixAttention 复用 KV cache，cache-aware scheduling 提高前缀命中率，constrained decoding 用压缩 FSM 加速结构化输出。</p>
+<p>这说明训练和推理是两套不同的系统问题：</p>
+<ul><li>训练关注吞吐、显存、梯度、优化器和并行策略。</li><li>推理关注延迟、吞吐、KV cache、调度、batching 和输出约束。</li></ul>
+<h2 id="sec-6">第六层：RLHF 与 LLM 后训练<a class="heading-anchor" href="#sec-6" aria-label="Link to 第六层：RLHF 与 LLM 后训练">#</a></h2>
+<p><code>cmu11868/hw7</code> 和 <code>RL-notes/</code> 把路线推进到 RLHF、PPO、reward model 和 VERL。</p>
+<p>RLHF 的核心链路可以写成：</p>
+<ol><li>收集偏好数据。</li><li>训练 reward model。</li><li>用 PPO 等方法优化 policy。</li><li>评估 helpfulness、harmlessness 和任务表现。</li></ol>
+<p>这和传统监督学习有明显不同：数据不是固定答案，而是偏好；优化目标不是纯交叉熵，而是奖励、KL 约束和策略稳定性之间的平衡。</p>
+<h2 id="sec-7">我的学习顺序建议<a class="heading-anchor" href="#sec-7" aria-label="Link to 我的学习顺序建议">#</a></h2>
+<p>如果重新组织这条学习线，我会按这个顺序：</p>
+<ol><li>自动微分和 MiniTorch：理解框架底座。</li><li>CUDA kernel：建立硬件和并行计算直觉。</li><li>Transformer：把模型结构写清楚。</li><li>分布式训练：理解大模型为什么需要系统工程。</li><li>推理系统：理解服务端瓶颈和 cache 复用。</li><li>RLHF / Agentic RL：理解模型如何从预测走向决策。</li></ol>
+<p>这条路线的目标不是成为每一层的专家，而是建立跨层判断：一个 LLM 应用慢、贵、不稳定、不可控时，问题可能出现在数据、模型、训练、推理、调度、评估或产品状态机的任意一层。</p>
+      </article>
+
+      <nav class="article-pager reveal" aria-label="More notes">
+        <a class="pager-card prev" href="../engineering-project-retrospective/"><span class="pager-dir">← Previous</span><strong>工程项目复盘：从 Demo 到可审计系统</strong></a>
+        <a class="pager-card next" href="../ml-courses-to-research-foundation/"><span class="pager-dir">Next →</span><strong>从机器学习课程到科研底座：我的基础能力路线</strong></a>
+      </nav>
+
+      <footer class="site-footer notes-footer"><p>© 2026 Shiwei Liu <span>·</span> Research Notes</p><a href="../">All Notes <span aria-hidden="true">→</span></a></footer>
+    </main>
+
+    <aside class="article-toc" aria-label="Table of contents">
+      <div class="toc-label">ON THIS PAGE</div>
+      <nav class="toc-nav">
+        <a href="#sec-1" class="toc-link level-2">第一层：自动微分和张量框架</a>
+          <a href="#sec-2" class="toc-link level-2">第二层：CUDA 和 GPU kernel</a>
+          <a href="#sec-3" class="toc-link level-2">第三层：Transformer 架构</a>
+          <a href="#sec-4" class="toc-link level-2">第四层：分布式训练</a>
+          <a href="#sec-5" class="toc-link level-2">第五层：高效训练与推理</a>
+          <a href="#sec-6" class="toc-link level-2">第六层：RLHF 与 LLM 后训练</a>
+          <a href="#sec-7" class="toc-link level-2">我的学习顺序建议</a>
+        <span class="toc-indicator" aria-hidden="true"></span>
+      </nav>
+      <div class="toc-actions">
+        <a href="../">← All Notes</a>
+        <a href="#main">Top ↑</a>
+      </div>
+    </aside>
+  </div>
+  <div class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Self-RAG 精读：按需检索与 Reflection Tokens 自我批判 · Shiwei Liu</title>
+  <meta name="description" content="重读经典工作 Self-RAG：如何用可学习的 Reflection Tokens 让单个语言模型自主决定何时检索、是否采信证据以及何时自我批判，并与全局纠错型 Agentic RAG 形成对照。">
+  <meta name="author" content="Shiwei Liu">
+  <meta property="og:title" content="Self-RAG 精读：按需检索与 Reflection Tokens 自我批判 · Shiwei Liu">
+  <meta property="og:description" content="重读经典工作 Self-RAG：如何用可学习的 Reflection Tokens 让单个语言模型自主决定何时检索、是否采信证据以及何时自我批判，并与全局纠错型 Agentic RAG 形成对照。">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://swl142857.github.io/introduction/notes/self-rag-self-reflection-notes/">
+  <link rel="canonical" href="https://swl142857.github.io/introduction/notes/self-rag-self-reflection-notes/">
+  <link rel="icon" type="image/jpeg" href="../../assets/new-avatar.jpeg">
+  <link rel="apple-touch-icon" href="../../assets/new-avatar.jpeg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap">
+  <link rel="stylesheet" href="../../assets/site.css">
+  <script>try{const t=localStorage.getItem('shiwei-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch{}</script>
+  <script src="../../assets/site.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to article</a>
+  <svg class="icon-defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
+    <symbol id="i-external" viewBox="0 0 24 24"><path d="M7 17 17 7M7 7h10v10"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.9 13a9 9 0 1 1-9.9-9.9A7 7 0 0 0 20.9 13Z"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+  </defs></svg>
+  <div class="reading-progress" aria-hidden="true"></div>
+  <div class="ambient ambient-one" aria-hidden="true"></div><div class="ambient ambient-two" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="wordmark" href="../../" aria-label="Shiwei Liu, homepage"><img class="wordmark-avatar" src="../../assets/new-avatar.jpeg" alt="" width="34" height="34"><span>Shiwei Liu<span class="wordmark-note"> / notes</span></span></a>
+      <span class="header-article-title" aria-hidden="true">Self-RAG 精读：按需检索与 Reflection Tokens 自我批判</span>
+      <div class="header-actions">
+        <nav class="main-nav" id="main-nav" aria-label="Main navigation">
+          <a href="../">All Notes</a>
+          <a href="../../">Homepage</a>
+          <span class="nav-indicator" aria-hidden="true"></span>
+        </nav>
+        <span class="nav-divider" aria-hidden="true"></span>
+        <button class="icon-button theme-toggle" type="button" aria-label="Switch color theme" aria-pressed="false"><svg class="icon sun"><use href="#i-sun"/></svg><svg class="icon moon"><use href="#i-moon"/></svg></button>
+        <button class="icon-button menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="main-nav"><svg class="icon"><use href="#i-menu"/></svg></button>
+      </div>
+    </div>
+  </header>
+
+  <div class="reader-shell">
+    <main id="main" class="article-main">
+      <a class="back-link" href="../"><svg class="icon"><use href="#i-arrow"/></svg><span>All Notes</span></a>
+      <header class="article-header reveal">
+        <div class="article-meta">
+          <span class="writing-cat">RAG &amp; MEMORY</span>
+          <time datetime="2026-11-28">Nov 28, 2026</time>
+          <span>2 min read</span>
+        </div>
+        <h1>Self-RAG 精读：按需检索与 Reflection Tokens 自我批判</h1>
+        <div class="article-tags"><span>Self-RAG</span><span>Agentic RAG</span><span>Self-Reflection</span><span>Factuality</span></div>
+      </header>
+
+      <article class="article-body reveal">
+        <blockquote class="note-quote"><p><strong>Links</strong>: <a href="https://arxiv.org/abs/2310.11511" target="_blank" rel="noopener noreferrer">arXiv:2310.11511</a> · <a href="https://selfrag.github.io/" target="_blank" rel="noopener noreferrer">Project Page (selfrag.github.io)</a><br><strong>Authors</strong>: Akari Asai, Zeqiu Wu, Yizhong Wang, Avirup Sil, Hannaneh Hajishirzi (University of Washington / AI2 / IBM)</p></blockquote>
+<h2 id="sec-1">核心问题<a class="heading-anchor" href="#sec-1" aria-label="Link to 核心问题">#</a></h2>
+<p>传统 RAG 对每个查询都机械地检索固定数量的段落（<code>fixed-k</code> retrieval）并一股脑塞进上下文。这种“无差别检索”有两个明显副作用：</p>
+<ol><li>对于模型本来就能可靠回答的问题，强行引入无关或半相关文档反而会干扰推理、拉低回答质量；</li><li>常规模型并没有被显式训练去“判断证据是否真正支持生成内容”，因此依然容易出现幻觉与引证失真。</li></ol>
+<h2 id="sec-2">核心方法：用 Reflection Tokens 把控制权交还给模型<a class="heading-anchor" href="#sec-2" aria-label="Link to 核心方法：用 Reflection Tokens 把控制权交还给模型">#</a></h2>
+<p>Self-RAG 训练单个模型在生成过程中动态插入两类特殊符号——<strong>检索决策 token</strong> 与 <strong>批判评估 token</strong>：</p>
+<ol><li><strong>按需检索（On-demand Retrieval）</strong>：模型先评估当前生成位置是否需要外部事实支撑（输出 <code>Retrieve</code> token），只在必要时触发检索，而不是每个问题千篇一律检索固定段落。</li><li><strong>并行候选与细粒度自批判（Critique）</strong>：对检索回来的多段证据，模型分别生成延续片段并用反思 token 对三个维度打分：<ul><li><strong>相关性（Relevance）</strong>：检索片段是否真的切中问题；</li><li><strong>支撑度（Support）</strong>：生成的表述是否被证据充分支持（还是纯属脑补）；</li><li><strong>有用性（Utility）</strong>：整体回答对用户有多大价值。</li></ul></li><li><strong>推理期可控解码</strong>：借助这些 reflection tokens 的概率加权，推理阶段可以通过 tree-decoding / beam 偏好灵活调整模型对“严格忠于证据”还是“保持流畅开放性”的权衡。</li></ol>
+<h2 id="sec-3">关键结果与对 Agentic RAG 的启发<a class="heading-anchor" href="#sec-3" aria-label="Link to 关键结果与对 Agentic RAG 的启发">#</a></h2>
+<ul><li>在 Open-domain QA、推理与事实验证任务上，<code>Self-RAG</code>（7B / 13B）显著超越了同等规模的检索增强模型，甚至在长文事实性与引用准确率上优于当时的 ChatGPT 与常规检索增强 Llama2-chat。</li><li><strong>与全局纠错型 Agentic RAG（如 LoCoRAG）的联系</strong>：Self-RAG 解决的是<strong>单步/段落级的“何时查 + 是否信 + 局部筛选”</strong>；而当推理进入多跳复杂拆解与长程多步执行时，局部自检还不够——需要把“外部证据”和“中间推理过程”分离持久化，才能在出错时回溯并从根因修复整个计划。</li></ul>
+      </article>
+
+      <nav class="article-pager reveal" aria-label="More notes">
+        <a class="pager-card prev" href="../rlvr-deep-research-and-reward-hacking/"><span class="pager-dir">← Previous</span><strong>RLVR 与 Agent 可靠性：动态评估、Reward Hacking 与作弊审计</strong></a>
+        <a class="pager-card next" href="../agent-memory-graph-systems/"><span class="pager-dir">Next →</span><strong>Agent Memory 与图记忆系统：从论文到招聘场景</strong></a>
+      </nav>
+
+      <footer class="site-footer notes-footer"><p>© 2026 Shiwei Liu <span>·</span> Research Notes</p><a href="../">All Notes <span aria-hidden="true">→</span></a></footer>
+    </main>
+
+    <aside class="article-toc" aria-label="Table of contents">
+      <div class="toc-label">ON THIS PAGE</div>
+      <nav class="toc-nav">
+        <a href="#sec-1" class="toc-link level-2">核心问题</a>
+          <a href="#sec-2" class="toc-link level-2">核心方法：用 Reflection Tokens 把控制权交还给模型</a>
+          <a href="#sec-3" class="toc-link level-2">关键结果与对 Agentic RAG 的启发</a>
+        <span class="toc-indicator" aria-hidden="true"></span>
+      </nav>
+      <div class="toc-actions">
+        <a href="../">← All Notes</a>
+        <a href="#main">Top ↑</a>
+      </div>
+    </aside>
+  </div>
+  <div class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

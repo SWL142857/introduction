@@ -52,8 +52,38 @@
   } else revealElements.forEach(markVisible);
 
   const navLinks = [...nav.querySelectorAll('a')];
-  const navSections = navLinks.map(link => document.querySelector(link.hash));
+  const samePageNav = navLinks.length > 0 && navLinks.every(link => link.pathname === location.pathname && link.hash && document.querySelector(link.hash));
+  const navSections = samePageNav ? navLinks.map(link => document.querySelector(link.hash)) : [];
+  const navIndicator = nav.querySelector('.nav-indicator');
   const progress = document.querySelector('.reading-progress');
+  let hoveredLink = null;
+  const moveNavIndicator = target => {
+    if (!navIndicator || !target || window.innerWidth <= 650) return;
+    navIndicator.style.width = `${target.offsetWidth}px`;
+    navIndicator.style.transform = `translateX(${target.offsetLeft}px)`;
+    nav.classList.add('nav-ready');
+  };
+  navLinks.forEach(link => {
+    link.addEventListener('mouseenter', () => { hoveredLink = link; moveNavIndicator(link); });
+  });
+  nav.addEventListener('mouseleave', () => {
+    hoveredLink = null;
+    moveNavIndicator(navLinks.find(link => link.classList.contains('active')));
+  });
+
+  const siteHeader = document.querySelector('.site-header');
+  const articleTitleEl = document.querySelector('.article-header h1');
+  const tocNav = document.querySelector('.toc-nav');
+  const tocLinks = tocNav ? [...tocNav.querySelectorAll('.toc-link')] : [];
+  const tocSections = tocLinks.map(link => document.querySelector(link.hash)).filter(Boolean);
+  const tocIndicator = tocNav?.querySelector('.toc-indicator');
+  const moveTocIndicator = target => {
+    if (!tocNav || !tocIndicator || !target) return;
+    tocIndicator.style.height = `${Math.max(12, target.offsetHeight)}px`;
+    tocIndicator.style.transform = `translateY(${target.offsetTop}px)`;
+    tocNav.classList.add('ready');
+  };
+
   let scrollFrame = 0;
   const updateScroll = () => {
     scrollFrame = 0;
@@ -61,71 +91,221 @@
       if (!el.classList.contains('visible') && el.getBoundingClientRect().top <= window.innerHeight * 0.98) markVisible(el);
     });
     const scrollableHeight = html.scrollHeight - window.innerHeight;
-    progress.style.transform = `scaleX(${scrollableHeight > 0 ? Math.min(1, Math.max(0, window.scrollY / scrollableHeight)) : 0})`;
-    let active = navSections[0];
-    navSections.forEach(section => { if (section.getBoundingClientRect().top <= 170) active = section; });
-    navLinks.forEach(link => {
-      const current = link.hash === `#${active.id}`;
-      link.classList.toggle('active', current);
-      if (current) link.setAttribute('aria-current', 'location');
-      else link.removeAttribute('aria-current');
-    });
+    if (progress) {
+      progress.style.transform = `scaleX(${scrollableHeight > 0 ? Math.min(1, Math.max(0, window.scrollY / scrollableHeight)) : 0})`;
+    }
+    if (samePageNav && navSections.length) {
+      let active = navSections[0];
+      navSections.forEach(section => { if (section.getBoundingClientRect().top <= 170) active = section; });
+      let activeLink = navLinks[0];
+      navLinks.forEach(link => {
+        const current = link.hash === `#${active.id}`;
+        link.classList.toggle('active', current);
+        if (current) {
+          link.setAttribute('aria-current', 'location');
+          activeLink = link;
+        } else link.removeAttribute('aria-current');
+      });
+      moveNavIndicator(hoveredLink || activeLink);
+    } else {
+      moveNavIndicator(hoveredLink || navLinks.find(link => link.classList.contains('active')));
+    }
+    if (siteHeader && articleTitleEl) {
+      siteHeader.classList.toggle('show-article-title', articleTitleEl.getBoundingClientRect().bottom < 74);
+    }
+    if (tocSections.length) {
+      let activeHeading = tocSections[0];
+      tocSections.forEach(sec => { if (sec.getBoundingClientRect().top <= 140) activeHeading = sec; });
+      let activeTocLink = tocLinks[0];
+      tocLinks.forEach(link => {
+        const current = link.hash === `#${activeHeading.id}`;
+        link.classList.toggle('active', current);
+        if (current) activeTocLink = link;
+      });
+      moveTocIndicator(activeTocLink);
+    }
   };
   window.addEventListener('scroll', () => { if (!scrollFrame) scrollFrame = requestAnimationFrame(updateScroll); }, { passive: true });
   window.addEventListener('resize', updateScroll, { passive: true });
+  document.fonts?.ready.then(() => {
+    moveNavIndicator(hoveredLink || navLinks.find(link => link.classList.contains('active')));
+    if (tocLinks.length) moveTocIndicator(tocLinks.find(link => link.classList.contains('active')) || tocLinks[0]);
+  });
   updateScroll();
+
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
+  if (!reducedMotion.matches && finePointer.matches) {
+    document.querySelectorAll('.research-note, .publication, .contact-section, .writing-item, .pager-card').forEach(card => {
+      card.addEventListener('pointermove', event => {
+        if (reducedMotion.matches) return;
+        const rect = card.getBoundingClientRect();
+        card.style.setProperty('--mx', `${(event.clientX - rect.left).toFixed(1)}px`);
+        card.style.setProperty('--my', `${(event.clientY - rect.top).toFixed(1)}px`);
+      }, { passive: true });
+    });
+
+    const portraitWrap = document.querySelector('.portrait-wrap');
+    if (portraitWrap) {
+      const resetTilt = () => {
+        portraitWrap.classList.remove('tilting');
+        portraitWrap.style.setProperty('--rx', '0deg');
+        portraitWrap.style.setProperty('--ry', '0deg');
+        portraitWrap.style.setProperty('--px', '0px');
+        portraitWrap.style.setProperty('--py', '0px');
+      };
+      portraitWrap.addEventListener('pointermove', event => {
+        if (reducedMotion.matches) return;
+        const rect = portraitWrap.getBoundingClientRect();
+        const dx = (event.clientX - rect.left) / rect.width - 0.5;
+        const dy = (event.clientY - rect.top) / rect.height - 0.5;
+        portraitWrap.classList.add('tilting');
+        portraitWrap.style.setProperty('--rx', `${(-dy * 8).toFixed(2)}deg`);
+        portraitWrap.style.setProperty('--ry', `${(dx * 9).toFixed(2)}deg`);
+        portraitWrap.style.setProperty('--px', `${(dx * 8).toFixed(2)}px`);
+        portraitWrap.style.setProperty('--py', `${(dy * 8).toFixed(2)}px`);
+      }, { passive: true });
+      portraitWrap.addEventListener('pointerleave', resetTilt);
+    }
+  }
+
+  const filterWrap = document.querySelector('.filter-pills');
+  const searchInput = document.querySelector('.notes-search');
+  if (filterWrap && searchInput) {
+    const pills = [...filterWrap.querySelectorAll('.filter-pill')];
+    const filterIndicator = filterWrap.querySelector('.filter-indicator');
+    const yearGroups = [...document.querySelectorAll('.year-group')];
+    const noteItems = [...document.querySelectorAll('.notes-archive .writing-item')];
+    const emptyState = document.querySelector('.notes-empty');
+    let activeCategory = 'All';
+
+    const moveFilterIndicator = target => {
+      if (!filterIndicator || !target) return;
+      filterIndicator.style.width = `${target.offsetWidth}px`;
+      filterIndicator.style.height = `${target.offsetHeight}px`;
+      filterIndicator.style.transform = `translate3d(${target.offsetLeft}px, ${target.offsetTop}px, 0)`;
+      filterWrap.classList.add('ready');
+    };
+
+    const applyNotesFilter = () => {
+      const query = searchInput.value.trim().toLowerCase();
+      let visibleCount = 0;
+      noteItems.forEach(item => {
+        const catOk = activeCategory === 'All' || item.dataset.category === activeCategory;
+        const searchOk = !query || (item.dataset.search || '').includes(query);
+        const show = catOk && searchOk;
+        item.hidden = !show;
+        if (show) visibleCount++;
+      });
+      yearGroups.forEach(group => {
+        const items = [...group.querySelectorAll('.writing-item')];
+        const visibleInGroup = items.filter(item => !item.hidden).length;
+        group.hidden = visibleInGroup === 0;
+        const countEl = group.querySelector('.year-heading span');
+        if (countEl) countEl.textContent = `${visibleInGroup} ${visibleInGroup === 1 ? 'note' : 'notes'}`;
+      });
+      if (emptyState) emptyState.hidden = visibleCount > 0;
+    };
+
+    pills.forEach(pill => {
+      pill.addEventListener('click', () => {
+        activeCategory = pill.dataset.filter || 'All';
+        pills.forEach(p => p.classList.toggle('active', p === pill));
+        moveFilterIndicator(pill);
+        applyNotesFilter();
+      });
+    });
+
+    searchInput.addEventListener('input', applyNotesFilter);
+    document.querySelector('[data-reset-notes]')?.addEventListener('click', () => {
+      activeCategory = 'All';
+      searchInput.value = '';
+      pills.forEach((p, idx) => p.classList.toggle('active', idx === 0));
+      moveFilterIndicator(pills[0]);
+      applyNotesFilter();
+    });
+    document.addEventListener('keydown', event => {
+      if (event.key === '/' && document.activeElement !== searchInput && !event.metaKey && !event.ctrlKey) {
+        event.preventDefault();
+        searchInput.focus();
+      }
+    });
+    window.addEventListener('resize', () => moveFilterIndicator(pills.find(p => p.classList.contains('active'))), { passive: true });
+    document.fonts?.ready.then(() => moveFilterIndicator(pills.find(p => p.classList.contains('active'))));
+    moveFilterIndicator(pills[0]);
+  }
+
+  document.querySelectorAll('[data-copy-code]').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      const codeEl = btn.closest('.code-block')?.querySelector('code');
+      if (!codeEl) return;
+      try {
+        await navigator.clipboard?.writeText(codeEl.textContent);
+        btn.textContent = 'Copied!';
+        setTimeout(() => { btn.textContent = 'Copy'; }, 2000);
+      } catch {
+        btn.textContent = 'Press ⌘C';
+        setTimeout(() => { btn.textContent = 'Copy'; }, 2000);
+      }
+    });
+  });
 
   const dialog = document.querySelector('#bibtex-dialog');
   const toast = document.querySelector('.toast');
   let toastTimer;
   const announce = message => {
+    if (!toast) return;
     clearTimeout(toastTimer);
     toast.textContent = message;
     toast.classList.add('show');
     toastTimer = setTimeout(() => toast.classList.remove('show'), 2600);
   };
-  document.querySelector('[data-open-bibtex]').addEventListener('click', () => dialog.showModal());
-  document.querySelector('[data-close-bibtex]').addEventListener('click', () => dialog.close());
-  dialog.addEventListener('click', event => {
-    const box = dialog.getBoundingClientRect();
-    if (event.target === dialog && (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom)) dialog.close();
-  });
+  const openBibtex = document.querySelector('[data-open-bibtex]');
+  const closeBibtex = document.querySelector('[data-close-bibtex]');
   const copyButton = document.querySelector('[data-copy-bibtex]');
-  const copyStatus = dialog.querySelector('.copy-status');
-  let copyTimer;
-  const setCopyFeedback = (label, statusText) => {
-    clearTimeout(copyTimer);
-    copyButton.querySelector('span').textContent = label;
-    if (copyStatus) {
-      copyStatus.textContent = statusText;
-      copyStatus.classList.add('show');
-    }
-    copyTimer = setTimeout(() => {
+  if (dialog && openBibtex && closeBibtex && copyButton) {
+    openBibtex.addEventListener('click', () => dialog.showModal());
+    closeBibtex.addEventListener('click', () => dialog.close());
+    dialog.addEventListener('click', event => {
+      const box = dialog.getBoundingClientRect();
+      if (event.target === dialog && (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom)) dialog.close();
+    });
+    const copyStatus = dialog.querySelector('.copy-status');
+    let copyTimer;
+    const setCopyFeedback = (label, statusText) => {
+      clearTimeout(copyTimer);
+      copyButton.querySelector('span').textContent = label;
+      if (copyStatus) {
+        copyStatus.textContent = statusText;
+        copyStatus.classList.add('show');
+      }
+      copyTimer = setTimeout(() => {
+        copyButton.querySelector('span').textContent = 'Copy BibTeX';
+        copyStatus?.classList.remove('show');
+      }, 2400);
+    };
+    dialog.addEventListener('close', () => {
+      clearTimeout(copyTimer);
       copyButton.querySelector('span').textContent = 'Copy BibTeX';
       copyStatus?.classList.remove('show');
-    }, 2400);
-  };
-  dialog.addEventListener('close', () => {
-    clearTimeout(copyTimer);
-    copyButton.querySelector('span').textContent = 'Copy BibTeX';
-    copyStatus?.classList.remove('show');
-  });
-  copyButton.addEventListener('click', async () => {
-    const code = document.querySelector('#bibtex-code');
-    const citation = code.textContent.trim();
-    try {
-      if (!navigator.clipboard?.writeText) throw new Error('Clipboard unavailable');
-      await navigator.clipboard.writeText(citation);
-      setCopyFeedback('Copied!', 'Copied to clipboard');
-      if (!dialog.open) announce('BibTeX copied to clipboard');
-    } catch {
-      const selection = window.getSelection();
-      const range = document.createRange();
-      range.selectNodeContents(code);
-      selection.removeAllRanges();
-      selection.addRange(range);
-      setCopyFeedback('Selected', 'Press ⌘C or Ctrl+C');
-      if (!dialog.open) announce('Citation selected. Press ⌘C or Ctrl+C to copy.');
-    }
-  });
+    });
+    copyButton.addEventListener('click', async () => {
+      const code = document.querySelector('#bibtex-code');
+      const citation = code.textContent.trim();
+      try {
+        if (!navigator.clipboard?.writeText) throw new Error('Clipboard unavailable');
+        await navigator.clipboard.writeText(citation);
+        setCopyFeedback('Copied!', 'Copied to clipboard');
+        if (!dialog.open) announce('BibTeX copied to clipboard');
+      } catch {
+        const selection = window.getSelection();
+        const range = document.createRange();
+        range.selectNodeContents(code);
+        selection.removeAllRanges();
+        selection.addRange(range);
+        setCopyFeedback('Selected', 'Press ⌘C or Ctrl+C');
+        if (!dialog.open) announce('Citation selected. Press ⌘C or Ctrl+C to copy.');
+      }
+    });
+  }
 })();

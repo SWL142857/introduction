@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>OPSD 精读（二）：特权信息设计与 Multi-Turn / SWE Agent 自蒸馏 · Shiwei Liu</title>
+  <meta name="description" content="如果给 Teacher 看完整解答会引入 PI Bias、甚至让多轮 Agent 学坏，那 Self-Teacher 到底该看什么？整理 5 篇关于 PI 表征设计与 Agent 自蒸馏的最新工作。">
+  <meta name="author" content="Shiwei Liu">
+  <meta property="og:title" content="OPSD 精读（二）：特权信息设计与 Multi-Turn / SWE Agent 自蒸馏 · Shiwei Liu">
+  <meta property="og:description" content="如果给 Teacher 看完整解答会引入 PI Bias、甚至让多轮 Agent 学坏，那 Self-Teacher 到底该看什么？整理 5 篇关于 PI 表征设计与 Agent 自蒸馏的最新工作。">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://swl142857.github.io/introduction/notes/opsd-pi-design-and-agent-distillation/">
+  <link rel="canonical" href="https://swl142857.github.io/introduction/notes/opsd-pi-design-and-agent-distillation/">
+  <link rel="icon" type="image/jpeg" href="../../assets/new-avatar.jpeg">
+  <link rel="apple-touch-icon" href="../../assets/new-avatar.jpeg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap">
+  <link rel="stylesheet" href="../../assets/site.css">
+  <script>try{const t=localStorage.getItem('shiwei-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch{}</script>
+  <script src="../../assets/site.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to article</a>
+  <svg class="icon-defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
+    <symbol id="i-external" viewBox="0 0 24 24"><path d="M7 17 17 7M7 7h10v10"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.9 13a9 9 0 1 1-9.9-9.9A7 7 0 0 0 20.9 13Z"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+  </defs></svg>
+  <div class="reading-progress" aria-hidden="true"></div>
+  <div class="ambient ambient-one" aria-hidden="true"></div><div class="ambient ambient-two" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="wordmark" href="../../" aria-label="Shiwei Liu, homepage"><img class="wordmark-avatar" src="../../assets/new-avatar.jpeg" alt="" width="34" height="34"><span>Shiwei Liu<span class="wordmark-note"> / notes</span></span></a>
+      <span class="header-article-title" aria-hidden="true">OPSD 精读（二）：特权信息设计与 Multi-Turn / SWE Agent 自蒸馏</span>
+      <div class="header-actions">
+        <nav class="main-nav" id="main-nav" aria-label="Main navigation">
+          <a href="../">All Notes</a>
+          <a href="../../">Homepage</a>
+          <span class="nav-indicator" aria-hidden="true"></span>
+        </nav>
+        <span class="nav-divider" aria-hidden="true"></span>
+        <button class="icon-button theme-toggle" type="button" aria-label="Switch color theme" aria-pressed="false"><svg class="icon sun"><use href="#i-sun"/></svg><svg class="icon moon"><use href="#i-moon"/></svg></button>
+        <button class="icon-button menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="main-nav"><svg class="icon"><use href="#i-menu"/></svg></button>
+      </div>
+    </div>
+  </header>
+
+  <div class="reader-shell">
+    <main id="main" class="article-main">
+      <a class="back-link" href="../"><svg class="icon"><use href="#i-arrow"/></svg><span>All Notes</span></a>
+      <header class="article-header reveal">
+        <div class="article-meta">
+          <span class="writing-cat">OPSD &amp; POST-TRAINING</span>
+          <time datetime="2026-11-28">Nov 28, 2026</time>
+          <span>6 min read</span>
+        </div>
+        <h1>OPSD 精读（二）：特权信息设计与 Multi-Turn / SWE Agent 自蒸馏</h1>
+        <div class="article-tags"><span>Privileged Information</span><span>Multi-Turn Agent</span><span>SWE-bench</span><span>OPSD</span></div>
+      </header>
+
+      <article class="article-body reveal">
+        <p>理解了上一篇中的 <strong>PI Bias</strong> 与 <strong>高熵分叉抑制</strong> 之后，一个自然的问题浮现出来：<strong>既然“把完整参考答案直接喂给 Teacher”经常适得其反，那 Self-Teacher 到底应该看什么形式的特权信息（PI），又如何在多轮 Agent 和仓库级修 Bug 任务中安全落地？</strong></p>
+<p>这 5 篇论文从数学推理的 PI 抽象层级、可预测筛选指标，一路延伸到多轮工具调用（τ-bench / WebShop）与软件工程（SWE-bench）的渐进式自蒸馏。</p>
+<div class="table-wrap"><table><thead><tr><th>论文</th><th>核心机制</th><th>关键效果 / 洞察</th><th>链接</th></tr></thead><tbody><tr><td><strong>PS-OPSD</strong></td><td>用“问题空间结构引导”替代完整解题步骤</td><td>在 1.7B–8B 数学推理上取得最优 question-only 准确率</td><td><a href="https://arxiv.org/abs/2608.01589" target="_blank" rel="noopener noreferrer">arXiv:2608.01589</a></td></tr><tr><td><strong>What Should a Self-Teacher See?</strong></td><td>系统对比答案、策略名、问题框架与完整解答</td><td>中间层抽象比完整解答在 4B/8B 高 +1.4/+1.6，提示 token 少一个数量级</td><td><a href="https://arxiv.org/abs/2609.25623" target="_blank" rel="noopener noreferrer">arXiv:2609.25623</a> · <a href="https://github.com/tiankanghui/Self-Teacher-Context-Design" target="_blank" rel="noopener noreferrer">GitHub</a></td></tr><tr><td><strong>Predicting PI Effectiveness</strong></td><td>评估 16 种多轮 PI 构造，提出离线 KL 选择指标</td><td><code>Δd⁻_err</code> 比易受信息泄露扭曲的 PI utility 更能预测微调收益</td><td><a href="https://arxiv.org/abs/2610.22512" target="_blank" rel="noopener noreferrer">arXiv:2610.22512</a> · <a href="https://github.com/zkjzou/PI-OPSD" target="_blank" rel="noopener noreferrer">GitHub</a></td></tr><tr><td><strong>HINT</strong></td><td>反思器对完整 rollout 写压缩版 turn-level 诊断</td><td>在 τ-bench 与 WebShop 上以 <strong>1/8 rollout</strong> 追平 GRPO</td><td><a href="https://arxiv.org/abs/2606.11559" target="_blank" rel="noopener noreferrer">arXiv:2606.11559</a></td></tr><tr><td><strong>SWE-Ladder</strong></td><td>将修复拆为 Localize → Reproduce → Patch 渐进阶段</td><td><code>Qwen3-4B</code> 在 SWE-bench Verified pass@1 从 <strong>9.6% → 16.4%</strong></td><td><a href="https://arxiv.org/abs/2610.33667" target="_blank" rel="noopener noreferrer">arXiv:2610.33667</a> · <a href="https://github.com/ZJU-REAL/SWE-Ladder" target="_blank" rel="noopener noreferrer">GitHub</a></td></tr></tbody></table></div>
+<hr>
+<h2 id="sec-1">1. Is More Privileged Information Better? (PS-OPSD)<a class="heading-anchor" href="#sec-1" aria-label="Link to Is More Privileged Information Better? (PS-OPSD)">#</a></h2>
+<blockquote class="note-quote"><p><strong>Links</strong>: <a href="https://arxiv.org/abs/2608.01589" target="_blank" rel="noopener noreferrer">arXiv:2608.01589</a><br><strong>Authors</strong>: Xuyang Zhao, Liting Zhang, Zichen Xu, Zhihu Wang, Xu Caiyue, Shiwan Zhao, Qicheng Li (南开大学 / 华为)</p></blockquote>
+<ul><li><strong>核心问题</strong>：Teacher 看到完整参考解时确实“信息量”最大，但高信息量不等于可迁移（transferable）。完整解答把可复用的数学关系死死绑定在某一个最终答案、推理顺序、措辞和实例特定计算上，Student 在推理期仅看题目根本恢复不出来。</li><li><strong>核心方法（PS-OPSD）</strong>：保持 Student rollout 和 OPSD 目标函数不变，将 Teacher 看到的完整解答替换为轨迹对齐的<strong>问题空间引导（Problem-Space Guidance）</strong>——明确描述初始状态、目标条件、约束以及一条选定的状态转移路径。</li><li><strong>关键结论</strong>：在 <code>1.7B</code> 到 <code>8B</code> 规模和三个数学基准上取得了对比方法中最高的聚合准确率；控制实验证明引导相关性与路径连贯性直接驱动增益。</li></ul>
+<h2 id="sec-2">2. What Should a Self-Teacher See? Privileged Context Design for OPSD<a class="heading-anchor" href="#sec-2" aria-label="Link to What Should a Self-Teacher See? Privileged Context Design for OPSD">#</a></h2>
+<blockquote class="note-quote"><p><strong>Links</strong>: <a href="https://arxiv.org/abs/2609.25623" target="_blank" rel="noopener noreferrer">arXiv:2609.25623</a> · <a href="https://github.com/tiankanghui/Self-Teacher-Context-Design" target="_blank" rel="noopener noreferrer">GitHub (Self-Teacher-Context-Design)</a><br><strong>Authors</strong>: Kanghui Tian, Siyuan Liu, Tianxiang Jiang, ..., Yi Wang (复旦 / 上海 AI Lab / 南大 / 上交 / 北大 / UCLA / 同济)</p></blockquote>
+<ul><li><strong>核心问题</strong>：更多细节并不必然带来更好的监督信号——作者发现仅把完整题解换成“只有最终答案”，在竞赛数学 4B/8B 上分数差异不到 <code>0.2</code>。那么 Teacher 究竟应该看到哪一层抽象？</li><li><strong>核心方法</strong>：固定 Student 视角与训练配置，对比完整题解、纯答案控制组以及三种离线编译的中间层抽象：<strong>命名策略（named strategy）</strong>、<strong>方法无关的问题重述（method-independent framing）</strong>和<strong>问题类别（problem category）</strong>。</li><li><strong>关键结论</strong>：<ul><li>最佳中间抽象在 <code>4B</code> 和 <code>8B</code> 上分别比完整题解高出 <strong>+1.4</strong> 和 <strong>+1.6</strong> 分，且存储的提示 token 减少了一个数量级；</li><li><strong>初始 Teacher–Student KL 散度并不能正确排序下游表现</strong>；</li><li>Self-Teacher 应该看到的不是“它能看到的全部信息”，而是<strong>Student 当前能力还能够行动起来的那一层抽象</strong>。</li></ul></li></ul>
+<h2 id="sec-3">3. Predicting Privileged Information Effectiveness for On-Policy Self-Distillation<a class="heading-anchor" href="#sec-3" aria-label="Link to Predicting Privileged Information Effectiveness for On-Policy Self-Distillation">#</a></h2>
+<blockquote class="note-quote"><p><strong>Links</strong>: <a href="https://arxiv.org/abs/2610.22512" target="_blank" rel="noopener noreferrer">arXiv:2610.22512</a> · <a href="https://github.com/zkjzou/PI-OPSD" target="_blank" rel="noopener noreferrer">GitHub (zkjzou/PI-OPSD)</a><br><strong>Authors</strong>: Kaijian Zou, Emiliano Penaloza, MohammadHossein Rezaei, ..., Lu Wang, Yunzhong He, Anas Mahmoud (UMich / Mila / Scale AI)</p></blockquote>
+<ul><li><strong>核心问题</strong>：在多轮 Agent 轨迹里，包含动作（Action）、观察（Observation）和推理（Thought），PI 的构造方式五花八门，如何在真正投入训练前预测哪种 PI 更有效？</li><li><strong>核心方法</strong>：在 3 个多轮 Agent 基准和 3 个不同规模/推理模式的 Student 上系统评测 <strong>16 种 PI 配置</strong>，比较传统的 <code>PI utility</code> 与两种离线 KL 指标：采样 token 逆向 KL（<code>D</code>）和错误步 KL 对比度（<code>Δd⁻_err</code>）。</li><li><strong>关键结论</strong>：<ul><li>高信息密度轨迹和更强生成器产出的 PI 通常收益更大，而 thinking 模型从 OPSD 中获益更不稳定；</li><li><code>PI utility</code> 容易被信息泄露（information leakage）扭曲，而 KL 指标（尤其是按 <code>Δd⁻_err</code> 为每个任务动态挑选 PI）与训练后效果一致性更高；</li><li>当把有效 PI 与 <strong>GRPO</strong> 结合时，可以稳定超越强 GRPO 基线。</li></ul></li></ul>
+<h2 id="sec-4">4. Multi-Turn Agent Self-Distillation with Compressed Hindsight (HINT)<a class="heading-anchor" href="#sec-4" aria-label="Link to Multi-Turn Agent Self-Distillation with Compressed Hindsight (HINT)">#</a></h2>
+<blockquote class="note-quote"><p><strong>Links</strong>: <a href="https://arxiv.org/abs/2606.11559" target="_blank" rel="noopener noreferrer">arXiv:2606.11559</a><br><strong>Authors</strong>: Haoran Liu, Yuwei Zhang, Xiyao Li, Bohan Lyu, Jingbo Shang (UCSD / UC Berkeley)</p></blockquote>
+<ul><li><strong>核心问题</strong>：在多轮工具调用中，自然迁移过来的做法——“每轮都给 Teacher 看一条完整成功示范（demonstration）”——<strong>反而会把 Agent 训得比未训练模型还差</strong>。因为 Teacher 会盲目奖励 Student 去抄示范动作，哪怕当前 Student 所处上下文根本不该做那个动作。</li><li><strong>核心方法（HINT）</strong>：引入一个反思器（默认就是策略模型自身），在一条完整 rollout 结束后通读轨迹，写下简短压缩的<strong>轮次级诊断反馈（turn-level hindsight）</strong>。Teacher 在每轮只看到“这一轮哪里做错了”，而不直接看到后续现成动作。</li><li><strong>关键结论</strong>：在 τ-BENCH 和 WebShop 上，HINT 仅用 <strong>1/8 的 rollout 数量</strong>就追平了 GRPO，大幅缓解了多轮长程交互中的稀疏信用分配难题。</li></ul>
+<h2 id="sec-5">5. SWE-Ladder: Learning to Localize, Reproduce, and Patch via Progressive Privileged Self-Distillation<a class="heading-anchor" href="#sec-5" aria-label="Link to SWE-Ladder: Learning to Localize, Reproduce, and Patch via Progressive Privileged Self-Distillation">#</a></h2>
+<blockquote class="note-quote"><p><strong>Links</strong>: <a href="https://arxiv.org/abs/2610.33667" target="_blank" rel="noopener noreferrer">arXiv:2610.33667</a> · <a href="https://github.com/ZJU-REAL/SWE-Ladder" target="_blank" rel="noopener noreferrer">GitHub (ZJU-REAL/SWE-Ladder)</a><br><strong>Authors</strong>: Xudong Cai, Zhengxi Lu, Yuchen Yan, Jian Shao, Jun Xiao, Yueting Zhuang, Yongliang Shen (浙江大学)</p></blockquote>
+<ul><li><strong>核心问题</strong>：解决仓库级 Issue 通常要经历<strong>定位缺陷（Localize）→ 复现失败（Reproduce）→ 编写补丁（Patch）</strong>三阶段，而标准 <code>GRPO+OPSD</code> 在每一步都把完整的最终 patch diff 暴露给 Teacher，既不提供定位与复现的阶段性指引，又会提前泄露答案。</li><li><strong>核心方法（SWE-Ladder）</strong>：<ol><li>将已验证的修复拆解为<strong>分阶段特权证据</strong>：修改的文件与行号（定位）、fail-to-pass 测试（复现）、最终 diff（补丁）；</li><li>用基于规则的路由器根据每次工具调用将端到端 rollout 的每一步映射到对应阶段，冻结 Teacher 仅看匹配该阶段的证据；</li><li>按照 <code>Localize → Reproduce → Patch</code> 的修复顺序渐进蒸馏，同时用 GRPO 优化完整轨迹。</li></ol></li><li><strong>关键结论</strong>：在 SWE-bench Verified（R2E-Gym 框架）上将 <code>Qwen3-4B-Instruct-2507</code> 的 pass@1 从 <code>9.6%</code> 提升至 <strong><code>16.4%</code></strong>（超越 GRPO 的 <code>10.4%</code> 和全 patch OPSD 的 <code>12.4%</code>）；在 OpenHands 下从 <code>13.0%</code> 升至 <strong><code>17.6%</code></strong>；若把阶段顺序倒过来则掉回 <code>11.4%</code>，证明“顺着问题求解阶梯渐进给证据”非常关键。</li></ul>
+      </article>
+
+      <nav class="article-pager reveal" aria-label="More notes">
+        <a class="pager-card prev" href="../opsd-foundations-and-failure-modes/"><span class="pager-dir">← Previous</span><strong>OPSD 精读（一）：Self-Distillation 的核心范式与失效边界</strong></a>
+        <a class="pager-card next" href="../rlvr-deep-research-and-reward-hacking/"><span class="pager-dir">Next →</span><strong>RLVR 与 Agent 可靠性：动态评估、Reward Hacking 与作弊审计</strong></a>
+      </nav>
+
+      <footer class="site-footer notes-footer"><p>© 2026 Shiwei Liu <span>·</span> Research Notes</p><a href="../">All Notes <span aria-hidden="true">→</span></a></footer>
+    </main>
+
+    <aside class="article-toc" aria-label="Table of contents">
+      <div class="toc-label">ON THIS PAGE</div>
+      <nav class="toc-nav">
+        <a href="#sec-1" class="toc-link level-2">Is More Privileged Information Better? (PS-OPSD)</a>
+          <a href="#sec-2" class="toc-link level-2">What Should a Self-Teacher See? Privileged Context Design for OPSD</a>
+          <a href="#sec-3" class="toc-link level-2">Predicting Privileged Information Effectiveness for On-Policy Self-Distillation</a>
+          <a href="#sec-4" class="toc-link level-2">Multi-Turn Agent Self-Distillation with Compressed Hindsight (HINT)</a>
+          <a href="#sec-5" class="toc-link level-2">SWE-Ladder: Learning to Localize, Reproduce, and Patch via Progressive Privileged Self-Distillation</a>
+        <span class="toc-indicator" aria-hidden="true"></span>
+      </nav>
+      <div class="toc-actions">
+        <a href="../">← All Notes</a>
+        <a href="#main">Top ↑</a>
+      </div>
+    </aside>
+  </div>
+  <div class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
