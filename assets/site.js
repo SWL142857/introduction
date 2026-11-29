@@ -74,8 +74,9 @@
   } else revealElements.forEach(markVisible);
 
   const navLinks = [...nav.querySelectorAll('a')];
-  const samePageNav = navLinks.length > 0 && navLinks.every(link => link.pathname === location.pathname && link.hash && document.querySelector(link.hash));
-  const navSections = samePageNav ? navLinks.map(link => document.querySelector(link.hash)) : [];
+  const anchorLinks = navLinks.filter(link => link.pathname === location.pathname && link.hash && document.querySelector(link.hash));
+  const samePageNav = anchorLinks.length > 0;
+  const navSections = samePageNav ? anchorLinks.map(link => document.querySelector(link.hash)) : [];
   const navIndicator = nav.querySelector('.nav-indicator');
   const progress = document.querySelector('.reading-progress');
   let hoveredLink = null;
@@ -120,8 +121,8 @@
     if (samePageNav && navSections.length) {
       let active = navSections[0];
       navSections.forEach(section => { if (section.getBoundingClientRect().top <= 170) active = section; });
-      let activeLink = navLinks[0];
-      navLinks.forEach(link => {
+      let activeLink = anchorLinks[0];
+      anchorLinks.forEach(link => {
         const current = link.hash === `#${active.id}`;
         link.classList.toggle('active', current);
         if (current) {
@@ -159,7 +160,7 @@
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
   if (!reducedMotion.matches && finePointer.matches) {
-    document.querySelectorAll('.research-note, .publication, .contact-section, .writing-item, .pager-card').forEach(card => {
+    document.querySelectorAll('.research-note, .publication, .contact-section, .writing-item, .pager-card, .habit-card, .habit-matrix-card, .shelf-item').forEach(card => {
       card.addEventListener('pointermove', event => {
         if (reducedMotion.matches) return;
         const rect = card.getBoundingClientRect();
@@ -194,12 +195,15 @@
 
   const filterWrap = document.querySelector('.filter-pills');
   const searchInput = document.querySelector('.notes-search');
-  if (filterWrap && searchInput) {
+  const habitGrid = document.querySelector('.habit-grid');
+  if (filterWrap && (searchInput || habitGrid)) {
     const pills = [...filterWrap.querySelectorAll('.filter-pill')];
     const filterIndicator = filterWrap.querySelector('.filter-indicator');
     const yearGroups = [...document.querySelectorAll('.year-group')];
     const noteItems = [...document.querySelectorAll('.notes-archive .writing-item')];
     const emptyState = document.querySelector('.notes-empty');
+    const habitCards = [...document.querySelectorAll('.habit-card')];
+    const habitCountEl = document.querySelector('.habits-count');
     let activeCategory = 'All';
 
     const moveFilterIndicator = target => {
@@ -209,24 +213,34 @@
       filterWrap.classList.add('ready');
     };
 
-    const applyNotesFilter = () => {
-      const query = searchInput.value.trim().toLowerCase();
-      let visibleCount = 0;
-      noteItems.forEach(item => {
-        const catOk = activeCategory === 'All' || item.dataset.category === activeCategory;
-        const searchOk = !query || (item.dataset.search || '').includes(query);
-        const show = catOk && searchOk;
-        item.hidden = !show;
-        if (show) visibleCount++;
-      });
-      yearGroups.forEach(group => {
-        const items = [...group.querySelectorAll('.writing-item')];
-        const visibleInGroup = items.filter(item => !item.hidden).length;
-        group.hidden = visibleInGroup === 0;
-        const countEl = group.querySelector('.year-heading span');
-        if (countEl) countEl.textContent = `${visibleInGroup} ${visibleInGroup === 1 ? 'note' : 'notes'}`;
-      });
-      if (emptyState) emptyState.hidden = visibleCount > 0;
+    const applyFilter = () => {
+      if (searchInput) {
+        const query = searchInput.value.trim().toLowerCase();
+        let visibleCount = 0;
+        noteItems.forEach(item => {
+          const catOk = activeCategory === 'All' || item.dataset.category === activeCategory;
+          const searchOk = !query || (item.dataset.search || '').includes(query);
+          const show = catOk && searchOk;
+          item.hidden = !show;
+          if (show) visibleCount++;
+        });
+        yearGroups.forEach(group => {
+          const items = [...group.querySelectorAll('.writing-item')];
+          const visibleInGroup = items.filter(item => !item.hidden).length;
+          group.hidden = visibleInGroup === 0;
+          const countEl = group.querySelector('.year-heading span');
+          if (countEl) countEl.textContent = `${visibleInGroup} ${visibleInGroup === 1 ? 'note' : 'notes'}`;
+        });
+        if (emptyState) emptyState.hidden = visibleCount > 0;
+      } else if (habitGrid) {
+        let visibleHabits = 0;
+        habitCards.forEach(card => {
+          const show = activeCategory === 'All' || card.dataset.category === activeCategory;
+          card.hidden = !show;
+          if (show) visibleHabits++;
+        });
+        if (habitCountEl) habitCountEl.textContent = `${visibleHabits} HABIT ${visibleHabits === 1 ? 'SLOT' : 'SLOTS'}`;
+      }
     };
 
     pills.forEach(pill => {
@@ -234,36 +248,58 @@
         activeCategory = pill.dataset.filter || 'All';
         pills.forEach(p => p.classList.toggle('active', p === pill));
         moveFilterIndicator(pill);
-        applyNotesFilter();
+        applyFilter();
       });
     });
 
-    searchInput.addEventListener('input', applyNotesFilter);
-    searchInput.addEventListener('keydown', event => {
-      if (event.key !== 'Escape') return;
-      if (searchInput.value) {
+    if (searchInput) {
+      searchInput.addEventListener('input', applyFilter);
+      searchInput.addEventListener('keydown', event => {
+        if (event.key !== 'Escape') return;
+        if (searchInput.value) {
+          searchInput.value = '';
+          applyFilter();
+        } else {
+          searchInput.blur();
+        }
+      });
+      document.querySelector('[data-reset-notes]')?.addEventListener('click', () => {
+        activeCategory = 'All';
         searchInput.value = '';
-        applyNotesFilter();
-      } else {
-        searchInput.blur();
-      }
-    });
-    document.querySelector('[data-reset-notes]')?.addEventListener('click', () => {
-      activeCategory = 'All';
-      searchInput.value = '';
-      pills.forEach((p, idx) => p.classList.toggle('active', idx === 0));
-      moveFilterIndicator(pills[0]);
-      applyNotesFilter();
-    });
-    document.addEventListener('keydown', event => {
-      if (event.key === '/' && document.activeElement !== searchInput && !event.metaKey && !event.ctrlKey) {
-        event.preventDefault();
-        searchInput.focus();
-      }
-    });
+        pills.forEach((p, idx) => p.classList.toggle('active', idx === 0));
+        moveFilterIndicator(pills[0]);
+        applyFilter();
+      });
+      document.addEventListener('keydown', event => {
+        if (event.key === '/' && document.activeElement !== searchInput && !event.metaKey && !event.ctrlKey) {
+          event.preventDefault();
+          searchInput.focus();
+        }
+      });
+    }
     window.addEventListener('resize', () => moveFilterIndicator(pills.find(p => p.classList.contains('active'))), { passive: true });
     document.fonts?.ready.then(() => moveFilterIndicator(pills.find(p => p.classList.contains('active'))));
     moveFilterIndicator(pills[0]);
+  }
+
+  const habitMatrix = document.querySelector('[data-habit-matrix]');
+  if (habitMatrix) {
+    const tracks = [...habitMatrix.querySelectorAll('.habit-track')];
+    const detailTitle = habitMatrix.querySelector('[data-detail-title]');
+    const detailWindow = habitMatrix.querySelector('[data-detail-window]');
+    const detailSummary = habitMatrix.querySelector('[data-detail-summary]');
+    tracks.forEach(track => {
+      track.addEventListener('click', () => {
+        tracks.forEach(t => {
+          const isCurrent = t === track;
+          t.classList.toggle('active', isCurrent);
+          t.setAttribute('aria-pressed', String(isCurrent));
+        });
+        if (detailTitle) detailTitle.textContent = track.dataset.trackLabel || '';
+        if (detailWindow) detailWindow.textContent = track.dataset.trackWindow || '';
+        if (detailSummary) detailSummary.textContent = track.dataset.trackSummary || '';
+      });
+    });
   }
 
   document.querySelectorAll('[data-copy-code]').forEach(btn => {
