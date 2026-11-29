@@ -13,11 +13,33 @@
   let hasCustomTheme = false;
   try { hasCustomTheme = ['light', 'dark'].includes(localStorage.getItem('shiwei-theme')); } catch { /* Private browsing can disable storage. */ }
   applyTheme(html.dataset.theme || (systemTheme.matches ? 'dark' : 'light'));
-  themeButton.addEventListener('click', () => {
+  themeButton.addEventListener('click', event => {
     const theme = html.dataset.theme === 'dark' ? 'light' : 'dark';
-    applyTheme(theme);
-    hasCustomTheme = true;
-    try { localStorage.setItem('shiwei-theme', theme); } catch { /* Theme still works without persistence. */ }
+    const commit = () => {
+      applyTheme(theme);
+      hasCustomTheme = true;
+      try { localStorage.setItem('shiwei-theme', theme); } catch { /* Theme still works without persistence. */ }
+    };
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!document.startViewTransition || reduceMotion) {
+      commit();
+      return;
+    }
+    const rect = themeButton.getBoundingClientRect();
+    const x = event.clientX || rect.left + rect.width / 2;
+    const y = event.clientY || rect.top + rect.height / 2;
+    const endRadius = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y));
+    html.classList.add('theme-switching');
+    const transition = document.startViewTransition(commit);
+    transition.ready
+      .then(() => {
+        document.documentElement.animate(
+          { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${endRadius}px at ${x}px ${y}px)`] },
+          { duration: 480, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', pseudoElement: '::view-transition-new(root)' }
+        );
+      })
+      .catch(() => {});
+    transition.finished.finally(() => html.classList.remove('theme-switching'));
   });
   systemTheme.addEventListener('change', event => { if (!hasCustomTheme) applyTheme(event.matches ? 'dark' : 'light'); });
 
@@ -87,6 +109,7 @@
   let scrollFrame = 0;
   const updateScroll = () => {
     scrollFrame = 0;
+    if (siteHeader) siteHeader.classList.toggle('scrolled', window.scrollY > 18);
     revealElements.forEach(el => {
       if (!el.classList.contains('visible') && el.getBoundingClientRect().top <= window.innerHeight + 40) markVisible(el);
     });
