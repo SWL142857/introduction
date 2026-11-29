@@ -76,7 +76,7 @@
 <ol><li>数据层：输入、输出、中间产物、ID、版本和存储位置清楚。</li><li>流程层：每一步的前置条件、后置状态和失败处理清楚。</li><li>模型层：LLM、embedding、rerank、GNN 等组件职责清楚。</li><li>工具层：脚本、CLI、API、runbook 能重复执行。</li><li>审计层：日志、Agent Runs、决策依据、人工确认记录齐全。</li><li>安全层：写入白名单、confirm、scope guard、redaction。</li><li>评估层：指标、样本、错误类型和回归检查稳定。</li></ol>
 <p>一个项目如果缺少这些层，往往还能演示，但很难交接。</p>
 <h2 id="sec-3">招聘 Agent 的系统化经验<a class="heading-anchor" href="#sec-3" aria-label="Link to 招聘 Agent 的系统化经验">#</a></h2>
-<p><code>bytedance/</code> 的 HireLoop 是最典型的工程闭环项目。它不是一个“自动筛简历”的黑盒，而是基于飞书 Base 的招聘运营辅助系统。</p>
+<p>此前参与的 HireLoop 是最典型的工程闭环项目。它不是一个“自动筛简历”的黑盒，而是基于飞书 Base 的招聘运营辅助系统。</p>
 <p>它有几个值得复用的设计：</p>
 <ul><li>7-Agent 虚拟组织分工明确。</li><li>业务状态机限定 Agent 只能推进到 <code>decision_pending</code>。</li><li><code>offer</code> / <code>rejected</code> 必须由人类确认。</li><li>写回真实 Base 需要双确认和 planNonce，防止 TOCTOU 问题。</li><li>Agent Runs 记录审计信息，但不记录完整思维链或简历原文。</li><li>Graph RAG 只提供结构化摘要，不把 raw evidence 直接塞进 provider prompt。</li></ul>
 <p>这说明高风险 AI 系统不是“模型越自动越好”，而是要把边界画清楚。</p>

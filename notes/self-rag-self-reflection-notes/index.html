@@ -4,11 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
-  <title>Self-RAG 精读：按需检索与 Reflection Tokens 自我批判 · Shiwei Liu</title>
-  <meta name="description" content="重读经典工作 Self-RAG：如何用可学习的 Reflection Tokens 让单个语言模型自主决定何时检索、是否采信证据以及何时自我批判，并与全局纠错型 Agentic RAG 形成对照。">
+  <title>Self-RAG 重读：按需检索、Reflection Tokens 与全局纠错的边界 · Shiwei Liu</title>
+  <meta name="description" content="重读 Self-RAG：单个模型如何通过 Reflection Tokens 实现按需检索与段落级自批判，以及它与多跳全局纠错（LoCoRAG）之间的演进关系。">
   <meta name="author" content="Shiwei Liu">
-  <meta property="og:title" content="Self-RAG 精读：按需检索与 Reflection Tokens 自我批判 · Shiwei Liu">
-  <meta property="og:description" content="重读经典工作 Self-RAG：如何用可学习的 Reflection Tokens 让单个语言模型自主决定何时检索、是否采信证据以及何时自我批判，并与全局纠错型 Agentic RAG 形成对照。">
+  <meta property="og:title" content="Self-RAG 重读：按需检索、Reflection Tokens 与全局纠错的边界 · Shiwei Liu">
+  <meta property="og:description" content="重读 Self-RAG：单个模型如何通过 Reflection Tokens 实现按需检索与段落级自批判，以及它与多跳全局纠错（LoCoRAG）之间的演进关系。">
   <meta property="og:type" content="article">
   <meta property="og:url" content="https://swl142857.github.io/introduction/notes/self-rag-self-reflection-notes/">
   <link rel="canonical" href="https://swl142857.github.io/introduction/notes/self-rag-self-reflection-notes/">
@@ -37,7 +37,7 @@
   <header class="site-header">
     <div class="header-inner">
       <a class="wordmark" href="../../" aria-label="Shiwei Liu, homepage"><img class="wordmark-avatar" src="../../assets/new-avatar.jpeg" alt="" width="34" height="34"><span>Shiwei Liu<span class="wordmark-note"> / notes</span></span></a>
-      <span class="header-article-title" aria-hidden="true">Self-RAG 精读：按需检索与 Reflection Tokens 自我批判</span>
+      <span class="header-article-title" aria-hidden="true">Self-RAG 重读：按需检索、Reflection Tokens 与全局纠错的边界</span>
       <div class="header-actions">
         <nav class="main-nav" id="main-nav" aria-label="Main navigation">
           <a href="../">All Notes</a>
@@ -60,24 +60,23 @@
           <time datetime="2026-11-28">Nov 28, 2026</time>
           <span>2 min read</span>
         </div>
-        <h1>Self-RAG 精读：按需检索与 Reflection Tokens 自我批判</h1>
+        <h1>Self-RAG 重读：按需检索、Reflection Tokens 与全局纠错的边界</h1>
         <div class="article-tags"><span>Self-RAG</span><span>Agentic RAG</span><span>Self-Reflection</span><span>Factuality</span></div>
       </header>
 
       <article class="article-body reveal">
-        <blockquote class="note-quote"><p><strong>Links</strong>: <a href="https://arxiv.org/abs/2310.11511" target="_blank" rel="noopener noreferrer">arXiv:2310.11511</a> · <a href="https://selfrag.github.io/" target="_blank" rel="noopener noreferrer">Project Page (selfrag.github.io)</a><br><strong>Authors</strong>: Akari Asai, Zeqiu Wu, Yizhong Wang, Avirup Sil, Hannaneh Hajishirzi (University of Washington / AI2 / IBM)</p></blockquote>
-<h2 id="sec-1">核心问题<a class="heading-anchor" href="#sec-1" aria-label="Link to 核心问题">#</a></h2>
-<p>传统 RAG 对每个查询都机械地检索固定数量的段落（<code>fixed-k</code> retrieval）并一股脑塞进上下文。这种“无差别检索”有两个明显副作用：</p>
-<ol><li>对于模型本来就能可靠回答的问题，强行引入无关或半相关文档反而会干扰推理、拉低回答质量；</li><li>常规模型并没有被显式训练去“判断证据是否真正支持生成内容”，因此依然容易出现幻觉与引证失真。</li></ol>
-<h2 id="sec-2">核心方法：用 Reflection Tokens 把控制权交还给模型<a class="heading-anchor" href="#sec-2" aria-label="Link to 核心方法：用 Reflection Tokens 把控制权交还给模型">#</a></h2>
-<p>Self-RAG 训练单个模型在生成过程中动态插入两类特殊符号——<strong>检索决策 token</strong> 与 <strong>批判评估 token</strong>：</p>
-<ol><li><strong>按需检索（On-demand Retrieval）</strong>：模型先评估当前生成位置是否需要外部事实支撑（输出 <code>Retrieve</code> token），只在必要时触发检索，而不是每个问题千篇一律检索固定段落。</li><li><strong>并行候选与细粒度自批判（Critique）</strong>：对检索回来的多段证据，模型分别生成延续片段并用反思 token 对三个维度打分：<ul><li><strong>相关性（Relevance）</strong>：检索片段是否真的切中问题；</li><li><strong>支撑度（Support）</strong>：生成的表述是否被证据充分支持（还是纯属脑补）；</li><li><strong>有用性（Utility）</strong>：整体回答对用户有多大价值。</li></ul></li><li><strong>推理期可控解码</strong>：借助这些 reflection tokens 的概率加权，推理阶段可以通过 tree-decoding / beam 偏好灵活调整模型对“严格忠于证据”还是“保持流畅开放性”的权衡。</li></ol>
-<h2 id="sec-3">关键结果与对 Agentic RAG 的启发<a class="heading-anchor" href="#sec-3" aria-label="Link to 关键结果与对 Agentic RAG 的启发">#</a></h2>
-<ul><li>在 Open-domain QA、推理与事实验证任务上，<code>Self-RAG</code>（7B / 13B）显著超越了同等规模的检索增强模型，甚至在长文事实性与引用准确率上优于当时的 ChatGPT 与常规检索增强 Llama2-chat。</li><li><strong>与全局纠错型 Agentic RAG（如 LoCoRAG）的联系</strong>：Self-RAG 解决的是<strong>单步/段落级的“何时查 + 是否信 + 局部筛选”</strong>；而当推理进入多跳复杂拆解与长程多步执行时，局部自检还不够——需要把“外部证据”和“中间推理过程”分离持久化，才能在出错时回溯并从根因修复整个计划。</li></ul>
+        <div class="paper-ref"><div class="paper-ref-authors">Akari Asai, Zeqiu Wu, Yizhong Wang, Avirup Sil, Hannaneh Hajishirzi · UW / AI2 / IBM</div><div class="paper-ref-links"><a class="paper-chip" href="https://arxiv.org/abs/2310.11511" target="_blank" rel="noopener noreferrer"><span>arXiv:2310.11511</span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a><a class="paper-chip" href="https://selfrag.github.io/" target="_blank" rel="noopener noreferrer"><span>Project Page</span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a></div></div>
+<p>早期的 RAG 几乎都默认“不管问题需不需要外部知识，一律先检索固定 <code>Top-k</code> 段塞进上下文”（现在看来其实既浪费算力，又容易把无关段落喂给模型制造噪声）。Self-RAG 之所以成为这个方向绕不开的经典，是因为它没有在外部硬写一堆启发式规则，而是<strong>把“什么时候查、查回来信不信、自己写得站不站得住脚”直接内化成了模型自己生成的特殊 token</strong>。</p>
+<h2 id="sec-1">Reflection Tokens 的三层闭环<a class="heading-anchor" href="#sec-1" aria-label="Link to Reflection Tokens 的三层闭环">#</a></h2>
+<p>Self-RAG 训练单个语言模型在常规文本生成流里插入两类特殊符号：</p>
+<ol><li><strong>按需触发检索（<code>Retrieve</code>）</strong>：模型先判断当前位置是否真的依赖外部事实；如果依赖参数知识就足够可靠，直接跳过检索，避免无谓干扰。</li><li><strong>对证据和自身生成做细粒度打分（Critique）</strong>：对检索回来的多个候选段落，模型分别生成延续并输出三类批判 token：<ul><li><strong>相关性（ISREL）</strong>：这段检索内容和当前问题到底相不相关；</li><li><strong>支撑度（ISSUP）</strong>：我刚刚生成的那句话，有多少能被这段证据严格推出，还是在脑补；</li><li><strong>有用性（ISUSE）</strong>：整段输出对回答原始问题的实质帮助有多大。</li></ul></li><li><strong>推理期可控树搜索解码</strong>：有了这些 token 的概率，推理阶段就能像拨动开关一样，按任务需求动态调整对事实忠实度与开放流畅度的权重，最终让 <code>Self-RAG</code>（7B / 13B）在开放域 QA、事实验证与长文本引证准确率上明显压过常规检索增强模型和当时的 ChatGPT。</li></ol>
+<h2 id="sec-2">从 Self-RAG 往后走一步：为什么还需要全局纠错？<a class="heading-anchor" href="#sec-2" aria-label="Link to 从 Self-RAG 往后走一步：为什么还需要全局纠错？">#</a></h2>
+<p>回头对照我们做 <a href="https://yangy.org/works/llm/EMNLP26_LoCoRAG.pdf" target="_blank" rel="noopener noreferrer">LoCoRAG</a> 时的观察，Self-RAG 解决得最好的是<strong>局部、单步层面的“准入与筛选”</strong>——某一段证据值不值得采信、当前这句话有没有脱离证据。</p>
+<p>但一旦问题变成需要跨多跳检索、前置子任务拆解的多步 Agent 推理，只靠局部段落级批判就会遇到天花板：<strong>前面某一步的检索 query 歪了、或者中间推导出了一条错误结论并污染了后续上下文，局部的 <code>ISSUP</code> 并不知道错根究竟在几步之前</strong>。这时候就必须把“外部证据记忆（evidence memory）”和“中间过程记忆（process memory）”显式拆开持久化，出错时才能回溯定位根因、甚至撤回上游失误重新规划。从 Self-RAG 到全局自纠错 Agentic RAG，本质上就是把“单步自检”升级成“跨步记忆驱动的根因修复”。</p>
       </article>
 
       <nav class="article-pager reveal" aria-label="More notes">
-        <a class="pager-card prev" href="../rlvr-deep-research-and-reward-hacking/"><span class="pager-dir">← Previous</span><strong>RLVR 与 Agent 可靠性：动态评估、Reward Hacking 与作弊审计</strong></a>
+        <a class="pager-card prev" href="../rlvr-deep-research-and-reward-hacking/"><span class="pager-dir">← Previous</span><strong>RLVR 与 Agent 可靠性：动态 Rubric、Reward Hacking 与作弊审计</strong></a>
         <a class="pager-card next" href="../agent-memory-graph-systems/"><span class="pager-dir">Next →</span><strong>Agent Memory 与图记忆系统：从论文到招聘场景</strong></a>
       </nav>
 
@@ -87,9 +86,8 @@
     <aside class="article-toc" aria-label="Table of contents">
       <div class="toc-label">ON THIS PAGE</div>
       <nav class="toc-nav">
-        <a href="#sec-1" class="toc-link level-2">核心问题</a>
-          <a href="#sec-2" class="toc-link level-2">核心方法：用 Reflection Tokens 把控制权交还给模型</a>
-          <a href="#sec-3" class="toc-link level-2">关键结果与对 Agentic RAG 的启发</a>
+        <a href="#sec-1" class="toc-link level-2">Reflection Tokens 的三层闭环</a>
+          <a href="#sec-2" class="toc-link level-2">从 Self-RAG 往后走一步：为什么还需要全局纠错？</a>
         <span class="toc-indicator" aria-hidden="true"></span>
       </nav>
       <div class="toc-actions">

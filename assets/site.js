@@ -182,8 +182,7 @@
     const moveFilterIndicator = target => {
       if (!filterIndicator || !target) return;
       filterIndicator.style.width = `${target.offsetWidth}px`;
-      filterIndicator.style.height = `${target.offsetHeight}px`;
-      filterIndicator.style.transform = `translate3d(${target.offsetLeft}px, ${target.offsetTop}px, 0)`;
+      filterIndicator.style.transform = `translateX(${target.offsetLeft}px)`;
       filterWrap.classList.add('ready');
     };
 
