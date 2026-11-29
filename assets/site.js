@@ -47,7 +47,7 @@
   if ('IntersectionObserver' in window) {
     revealObserver = new IntersectionObserver(entries => {
       entries.forEach(entry => { if (entry.isIntersecting) markVisible(entry.target); });
-    }, { threshold: 0.04, rootMargin: '0px 0px -10px 0px' });
+    }, { threshold: 0.01, rootMargin: '0px 0px 60px 0px' });
     revealElements.forEach(section => revealObserver.observe(section));
   } else revealElements.forEach(markVisible);
 
@@ -88,7 +88,7 @@
   const updateScroll = () => {
     scrollFrame = 0;
     revealElements.forEach(el => {
-      if (!el.classList.contains('visible') && el.getBoundingClientRect().top <= window.innerHeight * 0.98) markVisible(el);
+      if (!el.classList.contains('visible') && el.getBoundingClientRect().top <= window.innerHeight + 40) markVisible(el);
     });
     const scrollableHeight = html.scrollHeight - window.innerHeight;
     if (progress) {
@@ -216,6 +216,15 @@
     });
 
     searchInput.addEventListener('input', applyNotesFilter);
+    searchInput.addEventListener('keydown', event => {
+      if (event.key !== 'Escape') return;
+      if (searchInput.value) {
+        searchInput.value = '';
+        applyNotesFilter();
+      } else {
+        searchInput.blur();
+      }
+    });
     document.querySelector('[data-reset-notes]')?.addEventListener('click', () => {
       activeCategory = 'All';
       searchInput.value = '';
