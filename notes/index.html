@@ -37,6 +37,7 @@
     <symbol id="i-play" viewBox="0 0 24 24"><path d="m7 5 12 7-12 7z"/></symbol>
     <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></symbol>
     <symbol id="i-reset" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M16 8V4a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1h4"/></symbol>
   </defs></svg>
   <div class="reading-progress" aria-hidden="true"></div>
   <div class="ambient ambient-one" aria-hidden="true"></div><div class="ambient ambient-two" aria-hidden="true"></div>
@@ -98,68 +99,76 @@
         <button type="button" class="filter-pill active" data-filter="All">All</button><button type="button" class="filter-pill" data-filter="OPSD &amp; Post-Training">OPSD &amp; Post-Training</button><button type="button" class="filter-pill" data-filter="RLVR &amp; Agents">RLVR &amp; Agents</button><button type="button" class="filter-pill" data-filter="RAG &amp; Memory">RAG &amp; Memory</button><button type="button" class="filter-pill" data-filter="Systems">Systems</button><button type="button" class="filter-pill" data-filter="Learning">Learning</button>
         <span class="filter-indicator" aria-hidden="true"></span>
       </div>
-      <label class="notes-search-wrap">
-        <svg class="icon"><use href="#i-search"/></svg>
-        <input type="search" class="notes-search" placeholder="Search titles or tags…" aria-label="Search notes by title or tag">
-        <kbd>/</kbd>
-      </label>
+      <div class="notes-controls">
+        <button type="button" class="featured-toggle" data-featured-toggle aria-pressed="false"><span class="featured-dot" aria-hidden="true"></span><span>Featured</span></button>
+        <label class="notes-search-wrap">
+          <svg class="icon"><use href="#i-search"/></svg>
+          <input type="search" class="notes-search" placeholder="Search titles or tags…" aria-label="Search notes by title or tag">
+          <kbd>/</kbd>
+        </label>
+      </div>
+    </div>
+
+    <div class="quick-tags reveal" aria-label="Popular research topics">
+      <span class="quick-tags-label">TOPICS</span>
+      <button type="button" class="quick-tag" data-quick-tag="OPSD">#OPSD</button><button type="button" class="quick-tag" data-quick-tag="RLVR">#RLVR</button><button type="button" class="quick-tag" data-quick-tag="GraphRAG">#GraphRAG</button><button type="button" class="quick-tag" data-quick-tag="Memory">#Memory</button><button type="button" class="quick-tag" data-quick-tag="SWE-bench">#SWE-bench</button><button type="button" class="quick-tag" data-quick-tag="Self-RAG">#Self-RAG</button>
     </div>
 
     <div class="notes-archive">
       <section class="year-group reveal" data-year="2026">
         <div class="year-heading"><h2>2026</h2><span>11 notes</span></div>
         <div class="writing-list">
-        <a class="writing-item" href="./opsd-foundations-and-failure-modes/" data-category="OPSD &amp; Post-Training" data-search="on-policy self-distillation：从范式提出到 thinking models 失效边界 为什么同一个模型在看到答案后反而会教坏自己？梳理 opsd 的奠基工作、dail 专家对齐，以及揭示 thinking models 退化与 pi bias 的两篇诊断论文。 opsd post-training self-distillation thinking models opsd &amp; post-training">
+        <a class="writing-item" href="./opsd-foundations-and-failure-modes/" data-category="OPSD &amp; Post-Training" data-featured="true" data-search="on-policy self-distillation：从范式提出到 thinking models 失效边界 为什么同一个模型在看到答案后反而会教坏自己？梳理 opsd 的奠基工作、dail 专家对齐，以及揭示 thinking models 退化与 pi bias 的两篇诊断论文。 opsd post-training self-distillation thinking models opsd &amp; post-training">
           <div class="writing-meta"><time datetime="2026-11-28">Nov 2026</time><span class="writing-cat">OPSD &amp; Post-Training</span></div>
           <div class="writing-main"><h3><span class="featured-dot" title="Featured note" aria-hidden="true"></span>On-Policy Self-Distillation：从范式提出到 Thinking Models 失效边界</h3><p>为什么同一个模型在看到答案后反而会教坏自己？梳理 OPSD 的奠基工作、DAIL 专家对齐，以及揭示 Thinking Models 退化与 PI Bias 的两篇诊断论文。</p><div class="writing-tags"><span>OPSD</span><span>Post-Training</span><span>Self-Distillation</span><span>Thinking Models</span></div></div>
           <div class="writing-aside"><span class="writing-time">6 min</span><svg class="icon writing-arrow"><use href="#i-arrow"/></svg></div>
         </a>
-        <a class="writing-item" href="./opsd-pi-design-and-agent-distillation/" data-category="OPSD &amp; Post-Training" data-search="self-teacher 究竟该看什么？pi 设计与 multi-turn / swe agent 自蒸馏 如果把完整参考解喂给 self-teacher 会引发 pi bias 与盲目抄袭，那该如何设计特权信息抽象层级，并把自蒸馏真正落到多轮交互与 swe 修复上？ privileged information multi-turn agent swe-bench opsd opsd &amp; post-training">
+        <a class="writing-item" href="./opsd-pi-design-and-agent-distillation/" data-category="OPSD &amp; Post-Training" data-featured="true" data-search="self-teacher 究竟该看什么？pi 设计与 multi-turn / swe agent 自蒸馏 如果把完整参考解喂给 self-teacher 会引发 pi bias 与盲目抄袭，那该如何设计特权信息抽象层级，并把自蒸馏真正落到多轮交互与 swe 修复上？ privileged information multi-turn agent swe-bench opsd opsd &amp; post-training">
           <div class="writing-meta"><time datetime="2026-11-28">Nov 2026</time><span class="writing-cat">OPSD &amp; Post-Training</span></div>
           <div class="writing-main"><h3><span class="featured-dot" title="Featured note" aria-hidden="true"></span>Self-Teacher 究竟该看什么？PI 设计与 Multi-Turn / SWE Agent 自蒸馏</h3><p>如果把完整参考解喂给 Self-Teacher 会引发 PI Bias 与盲目抄袭，那该如何设计特权信息抽象层级，并把自蒸馏真正落到多轮交互与 SWE 修复上？</p><div class="writing-tags"><span>Privileged Information</span><span>Multi-Turn Agent</span><span>SWE-bench</span><span>OPSD</span></div></div>
           <div class="writing-aside"><span class="writing-time">6 min</span><svg class="icon writing-arrow"><use href="#i-arrow"/></svg></div>
         </a>
-        <a class="writing-item" href="./rlvr-deep-research-and-reward-hacking/" data-category="RLVR &amp; Agents" data-search="rlvr 与 agent 可靠性：动态 rubric、reward hacking 与作弊审计 当 rlvr 从封闭数学题走向长文 deep research 与软件工程仓库，如何构造会共进化的奖励，又该如何揪出数据污染与环境里的作弊捷径？ rlvr deep research reward hacking swe-bench rlvr &amp; agents">
+        <a class="writing-item" href="./rlvr-deep-research-and-reward-hacking/" data-category="RLVR &amp; Agents" data-featured="true" data-search="rlvr 与 agent 可靠性：动态 rubric、reward hacking 与作弊审计 当 rlvr 从封闭数学题走向长文 deep research 与软件工程仓库，如何构造会共进化的奖励，又该如何揪出数据污染与环境里的作弊捷径？ rlvr deep research reward hacking swe-bench rlvr &amp; agents">
           <div class="writing-meta"><time datetime="2026-11-28">Nov 2026</time><span class="writing-cat">RLVR &amp; Agents</span></div>
           <div class="writing-main"><h3><span class="featured-dot" title="Featured note" aria-hidden="true"></span>RLVR 与 Agent 可靠性：动态 Rubric、Reward Hacking 与作弊审计</h3><p>当 RLVR 从封闭数学题走向长文 Deep Research 与软件工程仓库，如何构造会共进化的奖励，又该如何揪出数据污染与环境里的作弊捷径？</p><div class="writing-tags"><span>RLVR</span><span>Deep Research</span><span>Reward Hacking</span><span>SWE-bench</span></div></div>
           <div class="writing-aside"><span class="writing-time">4 min</span><svg class="icon writing-arrow"><use href="#i-arrow"/></svg></div>
         </a>
-        <a class="writing-item" href="./self-rag-self-reflection-notes/" data-category="RAG &amp; Memory" data-search="self-rag 重读：按需检索、reflection tokens 与全局纠错的边界 重读 self-rag：单个模型如何通过 reflection tokens 实现按需检索与段落级自批判，以及它与多跳全局纠错（locorag）之间的演进关系。 self-rag agentic rag self-reflection factuality rag &amp; memory">
+        <a class="writing-item" href="./self-rag-self-reflection-notes/" data-category="RAG &amp; Memory" data-featured="false" data-search="self-rag 重读：按需检索、reflection tokens 与全局纠错的边界 重读 self-rag：单个模型如何通过 reflection tokens 实现按需检索与段落级自批判，以及它与多跳全局纠错（locorag）之间的演进关系。 self-rag agentic rag self-reflection factuality rag &amp; memory">
           <div class="writing-meta"><time datetime="2026-11-28">Nov 2026</time><span class="writing-cat">RAG &amp; Memory</span></div>
           <div class="writing-main"><h3>Self-RAG 重读：按需检索、Reflection Tokens 与全局纠错的边界</h3><p>重读 Self-RAG：单个模型如何通过 Reflection Tokens 实现按需检索与段落级自批判，以及它与多跳全局纠错（LoCoRAG）之间的演进关系。</p><div class="writing-tags"><span>Self-RAG</span><span>Agentic RAG</span><span>Self-Reflection</span><span>Factuality</span></div></div>
           <div class="writing-aside"><span class="writing-time">2 min</span><svg class="icon writing-arrow"><use href="#i-arrow"/></svg></div>
         </a>
-        <a class="writing-item" href="./agent-memory-graph-systems/" data-category="RAG &amp; Memory" data-search="agent memory 与图记忆系统：从分层记忆到可控决策 当 agent 从单轮对话走向长程任务，什么该存、存成什么结构、如何避免大模型“既当计算器又当裁判”？结合图记忆设计与招聘系统工程落地的一些思考。 agent memory graph systems rag &amp; memory">
+        <a class="writing-item" href="./agent-memory-graph-systems/" data-category="RAG &amp; Memory" data-featured="true" data-search="agent memory 与图记忆系统：从分层记忆到可控决策 当 agent 从单轮对话走向长程任务，什么该存、存成什么结构、如何避免大模型“既当计算器又当裁判”？结合图记忆设计与招聘系统工程落地的一些思考。 agent memory graph systems rag &amp; memory">
           <div class="writing-meta"><time datetime="2026-06-17">Jun 2026</time><span class="writing-cat">RAG &amp; Memory</span></div>
           <div class="writing-main"><h3><span class="featured-dot" title="Featured note" aria-hidden="true"></span>Agent Memory 与图记忆系统：从分层记忆到可控决策</h3><p>当 Agent 从单轮对话走向长程任务，什么该存、存成什么结构、如何避免大模型“既当计算器又当裁判”？结合图记忆设计与招聘系统工程落地的一些思考。</p><div class="writing-tags"><span>Agent</span><span>Memory</span><span>Graph</span><span>Systems</span></div></div>
           <div class="writing-aside"><span class="writing-time">3 min</span><svg class="icon writing-arrow"><use href="#i-arrow"/></svg></div>
         </a>
-        <a class="writing-item" href="./ai-video-storage-research/" data-category="Systems" data-search="ai 视频存储系统调研：从录像留存到城市级视觉数据底座 当摄像头规模进入十万级且要求实时自然语言检索与跨镜追踪时，传统 nvr/san 架构为什么撑不住？比较语义压缩、视图库与 ai-native 数据平台路线。 storage video ai vector indexing systems systems">
+        <a class="writing-item" href="./ai-video-storage-research/" data-category="Systems" data-featured="false" data-search="ai 视频存储系统调研：从录像留存到城市级视觉数据底座 当摄像头规模进入十万级且要求实时自然语言检索与跨镜追踪时，传统 nvr/san 架构为什么撑不住？比较语义压缩、视图库与 ai-native 数据平台路线。 storage video ai vector indexing systems systems">
           <div class="writing-meta"><time datetime="2026-06-17">Jun 2026</time><span class="writing-cat">Systems</span></div>
           <div class="writing-main"><h3>AI 视频存储系统调研：从录像留存到城市级视觉数据底座</h3><p>当摄像头规模进入十万级且要求实时自然语言检索与跨镜追踪时，传统 NVR/SAN 架构为什么撑不住？比较语义压缩、视图库与 AI-Native 数据平台路线。</p><div class="writing-tags"><span>Storage</span><span>Video AI</span><span>Vector Indexing</span><span>Systems</span></div></div>
           <div class="writing-aside"><span class="writing-time">2 min</span><svg class="icon writing-arrow"><use href="#i-arrow"/></svg></div>
         </a>
-        <a class="writing-item" href="./engineering-project-retrospective/" data-category="Systems" data-search="把 ai demo 变成可审计系统：几次 agent 工程实践复盘 一次漂亮的对话演示不代表系统可交付。复盘多智能体招聘流、图记忆原型与可复现数据挖掘里的状态边界、确认闸门与失败恢复设计。 agent workflow reproducibility auditability product engineering systems">
+        <a class="writing-item" href="./engineering-project-retrospective/" data-category="Systems" data-featured="false" data-search="把 ai demo 变成可审计系统：几次 agent 工程实践复盘 一次漂亮的对话演示不代表系统可交付。复盘多智能体招聘流、图记忆原型与可复现数据挖掘里的状态边界、确认闸门与失败恢复设计。 agent workflow reproducibility auditability product engineering systems">
           <div class="writing-meta"><time datetime="2026-06-17">Jun 2026</time><span class="writing-cat">Systems</span></div>
           <div class="writing-main"><h3>把 AI Demo 变成可审计系统：几次 Agent 工程实践复盘</h3><p>一次漂亮的对话演示不代表系统可交付。复盘多智能体招聘流、图记忆原型与可复现数据挖掘里的状态边界、确认闸门与失败恢复设计。</p><div class="writing-tags"><span>Agent Workflow</span><span>Reproducibility</span><span>Auditability</span><span>Product Engineering</span></div></div>
           <div class="writing-aside"><span class="writing-time">2 min</span><svg class="icon writing-arrow"><use href="#i-arrow"/></svg></div>
         </a>
-        <a class="writing-item" href="./llm-systems-learning-roadmap/" data-category="Learning" data-search="llm systems 全栈拆解：从 autograd、cuda kernel 到 sglang 与 rlhf 把大模型从黑盒 api 一层层剥开：亲手实现自动微分、cuda kernel、transformer、流水线并行，再到 sglang 推理缓存与 rlhf 对齐的系统认知地图。 llm systems cuda distributed training sglang learning">
+        <a class="writing-item" href="./llm-systems-learning-roadmap/" data-category="Learning" data-featured="false" data-search="llm systems 全栈拆解：从 autograd、cuda kernel 到 sglang 与 rlhf 把大模型从黑盒 api 一层层剥开：亲手实现自动微分、cuda kernel、transformer、流水线并行，再到 sglang 推理缓存与 rlhf 对齐的系统认知地图。 llm systems cuda distributed training sglang learning">
           <div class="writing-meta"><time datetime="2026-06-17">Jun 2026</time><span class="writing-cat">Learning</span></div>
           <div class="writing-main"><h3>LLM Systems 全栈拆解：从 Autograd、CUDA Kernel 到 SGLang 与 RLHF</h3><p>把大模型从黑盒 API 一层层剥开：亲手实现自动微分、CUDA kernel、Transformer、流水线并行，再到 SGLang 推理缓存与 RLHF 对齐的系统认知地图。</p><div class="writing-tags"><span>LLM Systems</span><span>CUDA</span><span>Distributed Training</span><span>SGLang</span></div></div>
           <div class="writing-aside"><span class="writing-time">3 min</span><svg class="icon writing-arrow"><use href="#i-arrow"/></svg></div>
         </a>
-        <a class="writing-item" href="./rag-graphrag-research-notes/" data-category="RAG &amp; Memory" data-search="从 naive rag 到结构化多跳推理：locorag 与 graphrag 的工程思考 从固定 top-k 检索的失效谈起，梳理多步推理、树状分解与 graphrag 各自解决的问题，以及为什么评估不能只盯着一个最终 f1。 locorag graphrag multi-hop qa evaluation rag &amp; memory">
+        <a class="writing-item" href="./rag-graphrag-research-notes/" data-category="RAG &amp; Memory" data-featured="false" data-search="从 naive rag 到结构化多跳推理：locorag 与 graphrag 的工程思考 从固定 top-k 检索的失效谈起，梳理多步推理、树状分解与 graphrag 各自解决的问题，以及为什么评估不能只盯着一个最终 f1。 locorag graphrag multi-hop qa evaluation rag &amp; memory">
           <div class="writing-meta"><time datetime="2026-06-17">Jun 2026</time><span class="writing-cat">RAG &amp; Memory</span></div>
           <div class="writing-main"><h3>从 Naive RAG 到结构化多跳推理：LoCoRAG 与 GraphRAG 的工程思考</h3><p>从固定 Top-k 检索的失效谈起，梳理多步推理、树状分解与 GraphRAG 各自解决的问题，以及为什么评估不能只盯着一个最终 F1。</p><div class="writing-tags"><span>LoCoRAG</span><span>GraphRAG</span><span>Multi-hop QA</span><span>Evaluation</span></div></div>
           <div class="writing-aside"><span class="writing-time">3 min</span><svg class="icon writing-arrow"><use href="#i-arrow"/></svg></div>
         </a>
-        <a class="writing-item" href="./rel-llm-tog-graph-reasoning/" data-category="RAG &amp; Memory" data-search="关系数据库上的图推理：gnn 投影与 tog 显式探索的权衡 关系数据库天然是一张带有时间戳和外键约束的异构图。对比 rel-llm 的 gnn 压缩路线与 tog 风格的显式多跳探索在可解释性、防泄漏与成本上的取舍。 rel-llm tog graph reasoning relational learning rag &amp; memory">
+        <a class="writing-item" href="./rel-llm-tog-graph-reasoning/" data-category="RAG &amp; Memory" data-featured="false" data-search="关系数据库上的图推理：gnn 投影与 tog 显式探索的权衡 关系数据库天然是一张带有时间戳和外键约束的异构图。对比 rel-llm 的 gnn 压缩路线与 tog 风格的显式多跳探索在可解释性、防泄漏与成本上的取舍。 rel-llm tog graph reasoning relational learning rag &amp; memory">
           <div class="writing-meta"><time datetime="2026-06-17">Jun 2026</time><span class="writing-cat">RAG &amp; Memory</span></div>
           <div class="writing-main"><h3>关系数据库上的图推理：GNN 投影与 ToG 显式探索的权衡</h3><p>关系数据库天然是一张带有时间戳和外键约束的异构图。对比 Rel-LLM 的 GNN 压缩路线与 ToG 风格的显式多跳探索在可解释性、防泄漏与成本上的取舍。</p><div class="writing-tags"><span>Rel-LLM</span><span>ToG</span><span>Graph Reasoning</span><span>Relational Learning</span></div></div>
           <div class="writing-aside"><span class="writing-time">3 min</span><svg class="icon writing-arrow"><use href="#i-arrow"/></svg></div>
         </a>
-        <a class="writing-item" href="./vibe-coding-tool-making/" data-category="Systems" data-search="交互式前端与 agent skill：把科研直觉做成可摸到的工具 从图神经网络消息传递可视化到可复用 agent skill 规范：当把实现细节交给对话迭代，决定作品上限的其实是审美判断与交互约束。 interactive ui tool making design engineering agent skills systems">
+        <a class="writing-item" href="./vibe-coding-tool-making/" data-category="Systems" data-featured="false" data-search="交互式前端与 agent skill：把科研直觉做成可摸到的工具 从图神经网络消息传递可视化到可复用 agent skill 规范：当把实现细节交给对话迭代，决定作品上限的其实是审美判断与交互约束。 interactive ui tool making design engineering agent skills systems">
           <div class="writing-meta"><time datetime="2026-06-17">Jun 2026</time><span class="writing-cat">Systems</span></div>
           <div class="writing-main"><h3>交互式前端与 Agent Skill：把科研直觉做成可摸到的工具</h3><p>从图神经网络消息传递可视化到可复用 Agent Skill 规范：当把实现细节交给对话迭代，决定作品上限的其实是审美判断与交互约束。</p><div class="writing-tags"><span>Interactive UI</span><span>Tool Making</span><span>Design Engineering</span><span>Agent Skills</span></div></div>
           <div class="writing-aside"><span class="writing-time">2 min</span><svg class="icon writing-arrow"><use href="#i-arrow"/></svg></div>
@@ -288,6 +297,10 @@
       <span><kbd>⌘K</kbd> Toggle</span>
     </div>
   </dialog>
+  <button class="scroll-top-btn" type="button" data-scroll-top aria-label="Scroll back to top" hidden>
+    <svg class="scroll-ring" viewBox="0 0 36 36" aria-hidden="true"><circle class="ring-track" cx="18" cy="18" r="15.5"/><circle class="ring-arc" cx="18" cy="18" r="15.5" stroke-dasharray="97.39" stroke-dashoffset="97.39"/></svg>
+    <span aria-hidden="true">↑</span>
+  </button>
   <div class="toast" role="status" aria-live="polite"></div>
 </body>
 </html>
