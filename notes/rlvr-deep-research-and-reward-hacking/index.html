@@ -33,6 +33,10 @@
     <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.9 13a9 9 0 1 1-9.9-9.9A7 7 0 0 0 20.9 13Z"/></symbol>
     <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
     <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="m7 5 12 7-12 7z"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></symbol>
+    <symbol id="i-reset" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></symbol>
   </defs></svg>
   <div class="reading-progress" aria-hidden="true"></div>
   <div class="ambient ambient-one" aria-hidden="true"></div><div class="ambient ambient-two" aria-hidden="true"></div>
@@ -50,6 +54,7 @@
           <span class="nav-indicator" aria-hidden="true"></span>
         </nav>
         <span class="nav-divider" aria-hidden="true"></span>
+        <button class="cmd-trigger" type="button" data-open-cmd aria-label="Open command palette (Command or Ctrl K)"><svg class="icon"><use href="#i-search"/></svg><kbd>⌘K</kbd></button>
         <button class="icon-button theme-toggle" type="button" aria-label="Switch color theme" aria-pressed="false"><svg class="icon sun"><use href="#i-sun"/></svg><svg class="icon moon"><use href="#i-moon"/></svg></button>
         <button class="icon-button menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="main-nav"><svg class="icon"><use href="#i-menu"/></svg></button>
       </div>
@@ -112,6 +117,120 @@
       </div>
     </aside>
   </div>
+  <dialog id="cmd-dialog" class="cmd-dialog" aria-labelledby="cmd-title">
+    <div class="cmd-head">
+      <svg class="icon"><use href="#i-search"/></svg>
+      <label class="cmd-title-label" id="cmd-title" for="cmd-input">Command Palette</label>
+      <input id="cmd-input" class="cmd-input" type="text" inputmode="search" data-cmd-input placeholder="Jump to view, section, action, or note…" autocomplete="off">
+      <button type="button" class="cmd-close" data-close-cmd aria-label="Close command palette"><kbd>ESC</kbd></button>
+    </div>
+    <div class="cmd-body" data-cmd-list>
+      <div class="cmd-section-label" data-cmd-heading="Navigation">SWITCH VIEW OR SECTION</div>
+      <a class="cmd-item" href="../../" data-cmd-search="overview profile about academic home">
+        <span class="cmd-cat">View</span>
+        <span class="cmd-label">Academic Overview &amp; Profile</span>
+        <span class="cmd-meta">/</span>
+      </a>
+      <a class="cmd-item" href="../../notes/" data-cmd-search="writing notes blog research papers archive">
+        <span class="cmd-cat">View</span>
+        <span class="cmd-label">Writing &amp; Research Notes (11)</span>
+        <span class="cmd-meta">/notes/</span>
+      </a>
+      <a class="cmd-item" href="../../habits/" data-cmd-search="habit life rhythm routine timer hobbies field lab">
+        <span class="cmd-cat">View</span>
+        <span class="cmd-label">Habit, Cadence &amp; Analog Lab</span>
+        <span class="cmd-meta">/habits/</span>
+      </a>
+      <a class="cmd-item" href="../../#publications" data-cmd-search="publications paper locorag emnlp">
+        <span class="cmd-cat">Section</span>
+        <span class="cmd-label">Selected Publication · LoCoRAG (EMNLP 2026)</span>
+        <span class="cmd-meta">#publications</span>
+      </a>
+      <a class="cmd-item" href="../../#experience" data-cmd-search="experience cmu zju research intern">
+        <span class="cmd-cat">Section</span>
+        <span class="cmd-label">Research Experience · CMU LTI &amp; ZJU</span>
+        <span class="cmd-meta">#experience</span>
+      </a>
+      <div class="cmd-section-label" data-cmd-heading="Actions">QUICK ACTIONS</div>
+      <button type="button" class="cmd-item" data-cmd-action="theme" data-cmd-search="theme dark light appearance mode toggle">
+        <span class="cmd-cat">Action</span>
+        <span class="cmd-label">Toggle Light / Dark Theme</span>
+        <span class="cmd-meta">Appearance</span>
+      </button>
+      <button type="button" class="cmd-item" data-cmd-action="email" data-cmd-search="copy email mail contact lsw">
+        <span class="cmd-cat">Action</span>
+        <span class="cmd-label">Copy Email Address (lsw13084725887@gmail.com)</span>
+        <span class="cmd-meta">Clipboard</span>
+      </button>
+      <a class="cmd-item" href="../../files/shiwei-liu-cv.pdf" target="_blank" rel="noopener" data-cmd-search="cv curriculum vitae resume pdf">
+        <span class="cmd-cat">File</span>
+        <span class="cmd-label">Open Curriculum Vitae (PDF)</span>
+        <span class="cmd-meta">PDF ↗</span>
+      </a>
+      <div class="cmd-section-label" data-cmd-heading="Notes">RESEARCH &amp; ENGINEERING NOTES</div>
+      <a class="cmd-item" href="../../notes/opsd-foundations-and-failure-modes/" data-cmd-group="Notes" data-cmd-search="on-policy self-distillation：从范式提出到 thinking models 失效边界 opsd &amp; post-training opsd post-training self-distillation thinking models">
+        <span class="cmd-cat">OPSD &amp; Post-Training</span>
+        <span class="cmd-label">On-Policy Self-Distillation：从范式提出到 Thinking Models 失效边界</span>
+        <span class="cmd-meta">6 min</span>
+      </a>
+      <a class="cmd-item" href="../../notes/opsd-pi-design-and-agent-distillation/" data-cmd-group="Notes" data-cmd-search="self-teacher 究竟该看什么？pi 设计与 multi-turn / swe agent 自蒸馏 opsd &amp; post-training privileged information multi-turn agent swe-bench opsd">
+        <span class="cmd-cat">OPSD &amp; Post-Training</span>
+        <span class="cmd-label">Self-Teacher 究竟该看什么？PI 设计与 Multi-Turn / SWE Agent 自蒸馏</span>
+        <span class="cmd-meta">6 min</span>
+      </a>
+      <a class="cmd-item" href="../../notes/rlvr-deep-research-and-reward-hacking/" data-cmd-group="Notes" data-cmd-search="rlvr 与 agent 可靠性：动态 rubric、reward hacking 与作弊审计 rlvr &amp; agents rlvr deep research reward hacking swe-bench">
+        <span class="cmd-cat">RLVR &amp; Agents</span>
+        <span class="cmd-label">RLVR 与 Agent 可靠性：动态 Rubric、Reward Hacking 与作弊审计</span>
+        <span class="cmd-meta">4 min</span>
+      </a>
+      <a class="cmd-item" href="../../notes/self-rag-self-reflection-notes/" data-cmd-group="Notes" data-cmd-search="self-rag 重读：按需检索、reflection tokens 与全局纠错的边界 rag &amp; memory self-rag agentic rag self-reflection factuality">
+        <span class="cmd-cat">RAG &amp; Memory</span>
+        <span class="cmd-label">Self-RAG 重读：按需检索、Reflection Tokens 与全局纠错的边界</span>
+        <span class="cmd-meta">2 min</span>
+      </a>
+      <a class="cmd-item" href="../../notes/agent-memory-graph-systems/" data-cmd-group="Notes" data-cmd-search="agent memory 与图记忆系统：从分层记忆到可控决策 rag &amp; memory agent memory graph systems">
+        <span class="cmd-cat">RAG &amp; Memory</span>
+        <span class="cmd-label">Agent Memory 与图记忆系统：从分层记忆到可控决策</span>
+        <span class="cmd-meta">3 min</span>
+      </a>
+      <a class="cmd-item" href="../../notes/ai-video-storage-research/" data-cmd-group="Notes" data-cmd-search="ai 视频存储系统调研：从录像留存到城市级视觉数据底座 systems storage video ai vector indexing systems">
+        <span class="cmd-cat">Systems</span>
+        <span class="cmd-label">AI 视频存储系统调研：从录像留存到城市级视觉数据底座</span>
+        <span class="cmd-meta">2 min</span>
+      </a>
+      <a class="cmd-item" href="../../notes/engineering-project-retrospective/" data-cmd-group="Notes" data-cmd-search="把 ai demo 变成可审计系统：几次 agent 工程实践复盘 systems agent workflow reproducibility auditability product engineering">
+        <span class="cmd-cat">Systems</span>
+        <span class="cmd-label">把 AI Demo 变成可审计系统：几次 Agent 工程实践复盘</span>
+        <span class="cmd-meta">2 min</span>
+      </a>
+      <a class="cmd-item" href="../../notes/llm-systems-learning-roadmap/" data-cmd-group="Notes" data-cmd-search="llm systems 全栈拆解：从 autograd、cuda kernel 到 sglang 与 rlhf learning llm systems cuda distributed training sglang">
+        <span class="cmd-cat">Learning</span>
+        <span class="cmd-label">LLM Systems 全栈拆解：从 Autograd、CUDA Kernel 到 SGLang 与 RLHF</span>
+        <span class="cmd-meta">3 min</span>
+      </a>
+      <a class="cmd-item" href="../../notes/rag-graphrag-research-notes/" data-cmd-group="Notes" data-cmd-search="从 naive rag 到结构化多跳推理：locorag 与 graphrag 的工程思考 rag &amp; memory locorag graphrag multi-hop qa evaluation">
+        <span class="cmd-cat">RAG &amp; Memory</span>
+        <span class="cmd-label">从 Naive RAG 到结构化多跳推理：LoCoRAG 与 GraphRAG 的工程思考</span>
+        <span class="cmd-meta">3 min</span>
+      </a>
+      <a class="cmd-item" href="../../notes/rel-llm-tog-graph-reasoning/" data-cmd-group="Notes" data-cmd-search="关系数据库上的图推理：gnn 投影与 tog 显式探索的权衡 rag &amp; memory rel-llm tog graph reasoning relational learning">
+        <span class="cmd-cat">RAG &amp; Memory</span>
+        <span class="cmd-label">关系数据库上的图推理：GNN 投影与 ToG 显式探索的权衡</span>
+        <span class="cmd-meta">3 min</span>
+      </a>
+      <a class="cmd-item" href="../../notes/vibe-coding-tool-making/" data-cmd-group="Notes" data-cmd-search="交互式前端与 agent skill：把科研直觉做成可摸到的工具 systems interactive ui tool making design engineering agent skills">
+        <span class="cmd-cat">Systems</span>
+        <span class="cmd-label">交互式前端与 Agent Skill：把科研直觉做成可摸到的工具</span>
+        <span class="cmd-meta">2 min</span>
+      </a>
+      <p class="cmd-empty" data-cmd-empty hidden>No matching commands or notes.</p>
+    </div>
+    <div class="cmd-foot">
+      <span><kbd>↑</kbd><kbd>↓</kbd> Navigate</span>
+      <span><kbd>↵</kbd> Open</span>
+      <span><kbd>⌘K</kbd> Toggle</span>
+    </div>
+  </dialog>
   <div class="toast" role="status" aria-live="polite"></div>
 </body>
 </html>

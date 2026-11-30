@@ -42,6 +42,7 @@
     <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
     <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
     <symbol id="i-cap" viewBox="0 0 24 24"><path d="m2 9 10-5 10 5-10 5zm4 2v6c4 3 8 3 12 0v-6m4-2v8"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
   </defs></svg>
   <div class="reading-progress" aria-hidden="true"></div>
   <div class="ambient ambient-one" aria-hidden="true"></div><div class="ambient ambient-two" aria-hidden="true"></div>
@@ -61,6 +62,7 @@
           <span class="nav-indicator" aria-hidden="true"></span>
         </nav>
         <span class="nav-divider" aria-hidden="true"></span>
+        <button class="cmd-trigger" type="button" data-open-cmd aria-label="Open command palette (Command or Ctrl K)"><svg class="icon"><use href="#i-search"/></svg><kbd>⌘K</kbd></button>
         <button class="icon-button theme-toggle" type="button" aria-label="Switch color theme" aria-pressed="false"><svg class="icon sun"><use href="#i-sun"/></svg><svg class="icon moon"><use href="#i-moon"/></svg></button>
         <button class="icon-button menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="main-nav"><svg class="icon"><use href="#i-menu"/></svg></button>
       </div>
@@ -83,7 +85,7 @@
         <div class="profile-divider"></div>
         <div class="interest-label">RESEARCH INTERESTS</div>
         <ul class="interest-list"><li>LLM Agents</li><li>Post-training</li><li>Agentic RAG</li><li>Self-correction</li></ul>
-        <p class="location"><span class="live-dot" aria-hidden="true"></span><svg class="icon"><use href="#i-pin"/></svg>Pittsburgh, PA</p>
+        <p class="location"><span class="live-dot" aria-hidden="true"></span><svg class="icon"><use href="#i-pin"/></svg>Pittsburgh, PA<span class="local-time" data-local-time aria-label="Local time in Pittsburgh"></span></p>
       </div>
     </aside>
 
@@ -94,7 +96,26 @@
         <p class="intro-lead">Hi, I’m Shiwei, an undergraduate at <a href="https://www.zju.edu.cn/english/" target="_blank" rel="noopener noreferrer">Zhejiang University</a> and a research intern at <a href="https://www.cmu.edu/" target="_blank" rel="noopener noreferrer">Carnegie Mellon University</a>.</p>
         <p>I study how to make language agents more capable and reliable. At CMU’s Language Technologies Institute, I work with <a href="https://www.cs.cmu.edu/~leili/" target="_blank" rel="noopener noreferrer">Prof. Lei Li</a> on <strong>post-training methods for coding agents</strong>.</p>
         <p>At Zhejiang University, I work with <a href="https://yangy.org/" target="_blank" rel="noopener noreferrer">Prof. Yang Yang</a> and <a href="https://sunefei.github.io/" target="_blank" rel="noopener noreferrer">Yifei Sun</a> on retrieval-augmented generation, with a focus on <strong>self-correction and memory-grounded failure localization</strong>. I am part of the Turing Class at Chu Kochen Honors College.</p>
-        <div class="research-note"><span class="note-mark" aria-hidden="true">↗</span><p>My current research connects <strong>learning from feedback</strong> with <strong>reasoning grounded in evidence</strong>.</p></div>
+        <div class="research-bridge" data-research-bridge>
+          <div class="bridge-head">
+            <div class="bridge-title"><span class="note-mark" aria-hidden="true">⇄</span><span>Dual-Thread Research Architecture</span></div>
+            <div class="bridge-tabs" role="tablist" aria-label="Explore research pillars">
+              <button type="button" class="bridge-tab active" role="tab" aria-selected="true" data-pillar="training">Post-Training</button>
+              <button type="button" class="bridge-tab" role="tab" aria-selected="false" data-pillar="rag">Agentic RAG</button>
+            </div>
+          </div>
+          <div class="bridge-panels">
+            <div class="bridge-panel active" data-pillar-panel="training">
+              <div class="bridge-meta"><span class="venue-badge">CMU LTI</span><span>Prof. Lei Li · Coding Agents</span></div>
+              <p>Studying how coding agents learn dense token-level supervision via On-Policy Self-Distillation (OPSD) and verifiable RL rewards without drifting into reward hacking.</p>
+            </div>
+            <div class="bridge-panel" data-pillar-panel="rag" hidden>
+              <div class="bridge-meta"><span class="venue-badge">ZJU · EMNLP 2026</span><span>Prof. Yang Yang &amp; Yifei Sun</span></div>
+              <p>Separating persistent Evidence Memory from Process Memory in LoCoRAG so multi-hop agents can trace reasoning failures back to the exact corrupted step and repair upstream.</p>
+            </div>
+          </div>
+          <p class="bridge-thesis">Connects <strong>learning from feedback</strong> with <strong>reasoning grounded in evidence</strong>.</p>
+        </div>
         <a class="text-link intro-contact" href="mailto:lsw13084725887@gmail.com">Always happy to connect about research<svg class="icon"><use href="#i-arrow"/></svg></a>
       </section>
 
@@ -125,6 +146,15 @@
               <a href="https://github.com/zjunet/LoCoRAG" target="_blank" rel="noopener noreferrer"><svg class="icon"><use href="#i-github"/></svg>Code</a>
               <button type="button" class="bibtex-trigger" data-open-bibtex aria-haspopup="dialog"><span class="code-icon" aria-hidden="true">{ }</span>BibTeX</button>
             </div>
+            <div class="rag-inspector" data-rag-inspector>
+              <span class="rag-inspector-label">INSPECT REPAIR MODE</span>
+              <div class="rag-modes" role="tablist" aria-label="LoCoRAG repair modes">
+                <button type="button" class="rag-mode-btn active" role="tab" aria-selected="true" data-rag-mode="localize">01 Localize</button>
+                <button type="button" class="rag-mode-btn" role="tab" aria-selected="false" data-rag-mode="revise">02 Revise Plan</button>
+                <button type="button" class="rag-mode-btn" role="tab" aria-selected="false" data-rag-mode="rollback">03 Upstream Rollback</button>
+              </div>
+              <p class="rag-mode-desc" data-rag-desc>Compares retrieved evidence against intermediate process steps to pinpoint where reasoning diverged.</p>
+            </div>
           </div>
           <details class="paper-abstract"><summary>Research overview<span aria-hidden="true">+</span></summary><p>LoCoRAG is a globally self-correcting agentic RAG framework. It separates retrieved evidence from intermediate conclusions in a persistent dual memory, then uses these memories to localize the root cause of a failure. A matched repair can refine a local step, revise the decomposition, or roll back an upstream mistake and regenerate downstream reasoning.</p></details>
         </article>
@@ -135,6 +165,15 @@
         <div class="timeline">
           <article class="timeline-item"><span class="timeline-dot current" aria-hidden="true"></span><div class="entry-topline"><span class="institution-label cmu">CMU</span><span class="entry-dates">Jul 2026 – Jan 2027 <span>(expected)</span></span></div><h3>Carnegie Mellon University</h3><p class="entry-role">Research Intern · Language Technologies Institute</p><p class="entry-mentor">Advisor: <a href="https://www.cs.cmu.edu/~leili/" target="_blank" rel="noopener noreferrer">Prof. Lei Li</a></p><p class="entry-description">Investigating post-training methods for coding agents, with an emphasis on improving their problem-solving and reasoning capabilities.</p><div class="entry-tags"><span>LLM agents</span><span>Post-training</span><span>Code intelligence</span></div></article>
           <article class="timeline-item"><span class="timeline-dot" aria-hidden="true"></span><div class="entry-topline"><span class="institution-label zju">ZJU</span><span class="entry-dates">Oct 2024 – Present</span></div><h3>Zhejiang University</h3><p class="entry-role">Undergraduate Research Assistant</p><p class="entry-mentor">Working with <a href="https://yangy.org/" target="_blank" rel="noopener noreferrer">Prof. Yang Yang</a> and <a href="https://sunefei.github.io/" target="_blank" rel="noopener noreferrer">Yifei Sun</a></p><p class="entry-description">Studying self-correcting agentic RAG through memory-grounded failure localization. Co-authored LoCoRAG, accepted to EMNLP 2026 (Main Conference).</p><div class="entry-tags"><span>Agentic RAG</span><span>Memory</span><span>Self-correction</span></div></article>
+        </div>
+        <div class="workbench-panel">
+          <div class="workbench-head"><span class="eyebrow"><span class="small-line"></span>TECHNICAL WORKBENCH</span><span class="quiet-label">SYSTEMS &amp; METHODS</span></div>
+          <div class="workbench-grid">
+            <div class="workbench-cell"><span>LANGUAGES</span><strong>Python · C / C++</strong></div>
+            <div class="workbench-cell"><span>RESEARCH STACK</span><strong>OPSD · RLVR · Agentic RAG</strong></div>
+            <div class="workbench-cell"><span>TOOLING</span><strong>Git · Linux · LaTeX</strong></div>
+            <div class="workbench-cell"><span>EXPERIMENTS</span><strong>Statistical Audits · Reproducible Logs</strong></div>
+          </div>
         </div>
       </section>
 
@@ -171,6 +210,122 @@
     on Empirical Methods in Natural Language Processing},
   year = {2026}
 }</code></pre><div class="dialog-footer"><span>EMNLP 2026 · Main Conference</span><div class="dialog-actions"><span class="copy-status" role="status" aria-live="polite"></span><button class="primary-button" type="button" data-copy-bibtex><svg class="icon"><use href="#i-copy"/></svg><span>Copy BibTeX</span></button></div></div></dialog>
+  <!-- CMD:START -->
+  <dialog id="cmd-dialog" class="cmd-dialog" aria-labelledby="cmd-title">
+    <div class="cmd-head">
+      <svg class="icon"><use href="#i-search"/></svg>
+      <label class="cmd-title-label" id="cmd-title" for="cmd-input">Command Palette</label>
+      <input id="cmd-input" class="cmd-input" type="text" inputmode="search" data-cmd-input placeholder="Jump to view, section, action, or note…" autocomplete="off">
+      <button type="button" class="cmd-close" data-close-cmd aria-label="Close command palette"><kbd>ESC</kbd></button>
+    </div>
+    <div class="cmd-body" data-cmd-list>
+      <div class="cmd-section-label" data-cmd-heading="Navigation">SWITCH VIEW OR SECTION</div>
+      <a class="cmd-item" href="#about" data-cmd-search="overview profile about academic home">
+        <span class="cmd-cat">View</span>
+        <span class="cmd-label">Academic Overview &amp; Profile</span>
+        <span class="cmd-meta">/</span>
+      </a>
+      <a class="cmd-item" href="./notes/" data-cmd-search="writing notes blog research papers archive">
+        <span class="cmd-cat">View</span>
+        <span class="cmd-label">Writing &amp; Research Notes (11)</span>
+        <span class="cmd-meta">/notes/</span>
+      </a>
+      <a class="cmd-item" href="./habits/" data-cmd-search="habit life rhythm routine timer hobbies field lab">
+        <span class="cmd-cat">View</span>
+        <span class="cmd-label">Habit, Cadence &amp; Analog Lab</span>
+        <span class="cmd-meta">/habits/</span>
+      </a>
+      <a class="cmd-item" href="#publications" data-cmd-search="publications paper locorag emnlp">
+        <span class="cmd-cat">Section</span>
+        <span class="cmd-label">Selected Publication · LoCoRAG (EMNLP 2026)</span>
+        <span class="cmd-meta">#publications</span>
+      </a>
+      <a class="cmd-item" href="#experience" data-cmd-search="experience cmu zju research intern">
+        <span class="cmd-cat">Section</span>
+        <span class="cmd-label">Research Experience · CMU LTI &amp; ZJU</span>
+        <span class="cmd-meta">#experience</span>
+      </a>
+      <div class="cmd-section-label" data-cmd-heading="Actions">QUICK ACTIONS</div>
+      <button type="button" class="cmd-item" data-cmd-action="theme" data-cmd-search="theme dark light appearance mode toggle">
+        <span class="cmd-cat">Action</span>
+        <span class="cmd-label">Toggle Light / Dark Theme</span>
+        <span class="cmd-meta">Appearance</span>
+      </button>
+      <button type="button" class="cmd-item" data-cmd-action="email" data-cmd-search="copy email mail contact lsw">
+        <span class="cmd-cat">Action</span>
+        <span class="cmd-label">Copy Email Address (lsw13084725887@gmail.com)</span>
+        <span class="cmd-meta">Clipboard</span>
+      </button>
+      <a class="cmd-item" href="./files/shiwei-liu-cv.pdf" target="_blank" rel="noopener" data-cmd-search="cv curriculum vitae resume pdf">
+        <span class="cmd-cat">File</span>
+        <span class="cmd-label">Open Curriculum Vitae (PDF)</span>
+        <span class="cmd-meta">PDF ↗</span>
+      </a>
+      <div class="cmd-section-label" data-cmd-heading="Notes">RESEARCH &amp; ENGINEERING NOTES</div>
+      <a class="cmd-item" href="./notes/opsd-foundations-and-failure-modes/" data-cmd-group="Notes" data-cmd-search="on-policy self-distillation：从范式提出到 thinking models 失效边界 opsd &amp; post-training opsd post-training self-distillation thinking models">
+        <span class="cmd-cat">OPSD &amp; Post-Training</span>
+        <span class="cmd-label">On-Policy Self-Distillation：从范式提出到 Thinking Models 失效边界</span>
+        <span class="cmd-meta">6 min</span>
+      </a>
+      <a class="cmd-item" href="./notes/opsd-pi-design-and-agent-distillation/" data-cmd-group="Notes" data-cmd-search="self-teacher 究竟该看什么？pi 设计与 multi-turn / swe agent 自蒸馏 opsd &amp; post-training privileged information multi-turn agent swe-bench opsd">
+        <span class="cmd-cat">OPSD &amp; Post-Training</span>
+        <span class="cmd-label">Self-Teacher 究竟该看什么？PI 设计与 Multi-Turn / SWE Agent 自蒸馏</span>
+        <span class="cmd-meta">6 min</span>
+      </a>
+      <a class="cmd-item" href="./notes/rlvr-deep-research-and-reward-hacking/" data-cmd-group="Notes" data-cmd-search="rlvr 与 agent 可靠性：动态 rubric、reward hacking 与作弊审计 rlvr &amp; agents rlvr deep research reward hacking swe-bench">
+        <span class="cmd-cat">RLVR &amp; Agents</span>
+        <span class="cmd-label">RLVR 与 Agent 可靠性：动态 Rubric、Reward Hacking 与作弊审计</span>
+        <span class="cmd-meta">4 min</span>
+      </a>
+      <a class="cmd-item" href="./notes/self-rag-self-reflection-notes/" data-cmd-group="Notes" data-cmd-search="self-rag 重读：按需检索、reflection tokens 与全局纠错的边界 rag &amp; memory self-rag agentic rag self-reflection factuality">
+        <span class="cmd-cat">RAG &amp; Memory</span>
+        <span class="cmd-label">Self-RAG 重读：按需检索、Reflection Tokens 与全局纠错的边界</span>
+        <span class="cmd-meta">2 min</span>
+      </a>
+      <a class="cmd-item" href="./notes/agent-memory-graph-systems/" data-cmd-group="Notes" data-cmd-search="agent memory 与图记忆系统：从分层记忆到可控决策 rag &amp; memory agent memory graph systems">
+        <span class="cmd-cat">RAG &amp; Memory</span>
+        <span class="cmd-label">Agent Memory 与图记忆系统：从分层记忆到可控决策</span>
+        <span class="cmd-meta">3 min</span>
+      </a>
+      <a class="cmd-item" href="./notes/ai-video-storage-research/" data-cmd-group="Notes" data-cmd-search="ai 视频存储系统调研：从录像留存到城市级视觉数据底座 systems storage video ai vector indexing systems">
+        <span class="cmd-cat">Systems</span>
+        <span class="cmd-label">AI 视频存储系统调研：从录像留存到城市级视觉数据底座</span>
+        <span class="cmd-meta">2 min</span>
+      </a>
+      <a class="cmd-item" href="./notes/engineering-project-retrospective/" data-cmd-group="Notes" data-cmd-search="把 ai demo 变成可审计系统：几次 agent 工程实践复盘 systems agent workflow reproducibility auditability product engineering">
+        <span class="cmd-cat">Systems</span>
+        <span class="cmd-label">把 AI Demo 变成可审计系统：几次 Agent 工程实践复盘</span>
+        <span class="cmd-meta">2 min</span>
+      </a>
+      <a class="cmd-item" href="./notes/llm-systems-learning-roadmap/" data-cmd-group="Notes" data-cmd-search="llm systems 全栈拆解：从 autograd、cuda kernel 到 sglang 与 rlhf learning llm systems cuda distributed training sglang">
+        <span class="cmd-cat">Learning</span>
+        <span class="cmd-label">LLM Systems 全栈拆解：从 Autograd、CUDA Kernel 到 SGLang 与 RLHF</span>
+        <span class="cmd-meta">3 min</span>
+      </a>
+      <a class="cmd-item" href="./notes/rag-graphrag-research-notes/" data-cmd-group="Notes" data-cmd-search="从 naive rag 到结构化多跳推理：locorag 与 graphrag 的工程思考 rag &amp; memory locorag graphrag multi-hop qa evaluation">
+        <span class="cmd-cat">RAG &amp; Memory</span>
+        <span class="cmd-label">从 Naive RAG 到结构化多跳推理：LoCoRAG 与 GraphRAG 的工程思考</span>
+        <span class="cmd-meta">3 min</span>
+      </a>
+      <a class="cmd-item" href="./notes/rel-llm-tog-graph-reasoning/" data-cmd-group="Notes" data-cmd-search="关系数据库上的图推理：gnn 投影与 tog 显式探索的权衡 rag &amp; memory rel-llm tog graph reasoning relational learning">
+        <span class="cmd-cat">RAG &amp; Memory</span>
+        <span class="cmd-label">关系数据库上的图推理：GNN 投影与 ToG 显式探索的权衡</span>
+        <span class="cmd-meta">3 min</span>
+      </a>
+      <a class="cmd-item" href="./notes/vibe-coding-tool-making/" data-cmd-group="Notes" data-cmd-search="交互式前端与 agent skill：把科研直觉做成可摸到的工具 systems interactive ui tool making design engineering agent skills">
+        <span class="cmd-cat">Systems</span>
+        <span class="cmd-label">交互式前端与 Agent Skill：把科研直觉做成可摸到的工具</span>
+        <span class="cmd-meta">2 min</span>
+      </a>
+      <p class="cmd-empty" data-cmd-empty hidden>No matching commands or notes.</p>
+    </div>
+    <div class="cmd-foot">
+      <span><kbd>↑</kbd><kbd>↓</kbd> Navigate</span>
+      <span><kbd>↵</kbd> Open</span>
+      <span><kbd>⌘K</kbd> Toggle</span>
+    </div>
+  </dialog>
+  <!-- CMD:END -->
   <div class="toast" role="status" aria-live="polite"></div>
 </body>
 </html>

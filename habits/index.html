@@ -4,11 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
-  <title>Habits &amp; Cadence · Shiwei Liu</title>
-  <meta name="description" content="Daily routines, reading habits, and offline hobbies by Shiwei Liu.">
+  <title>Habits &amp; Analog Lab · Shiwei Liu</title>
+  <meta name="description" content="Daily rituals, untitled walks, interactive focus timer, and offline interests beyond research.">
   <meta name="author" content="Shiwei Liu">
-  <meta property="og:title" content="Habits &amp; Cadence · Shiwei Liu">
-  <meta property="og:description" content="Daily routines, reading habits, and offline hobbies by Shiwei Liu.">
+  <meta property="og:title" content="Habits &amp; Analog Lab · Shiwei Liu">
+  <meta property="og:description" content="Daily rituals, untitled walks, interactive focus timer, and offline interests beyond research.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://swl142857.github.io/introduction/habits/">
   <meta property="og:image" content="https://swl142857.github.io/introduction/assets/shiwei-liu.jpeg">
@@ -24,7 +24,7 @@
   <script>try{const t=localStorage.getItem('shiwei-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch{}</script>
   <script src="../assets/site.js" defer></script>
 </head>
-<body>
+<body data-habit-mood="blueprint">
   <a class="skip-link" href="#main">Skip to habits</a>
   <svg class="icon-defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
     <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
@@ -33,6 +33,10 @@
     <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.9 13a9 9 0 1 1-9.9-9.9A7 7 0 0 0 20.9 13Z"/></symbol>
     <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
     <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="m7 5 12 7-12 7z"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></symbol>
+    <symbol id="i-reset" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></symbol>
   </defs></svg>
   <div class="reading-progress" aria-hidden="true"></div>
   <div class="ambient ambient-one" aria-hidden="true"></div><div class="ambient ambient-two" aria-hidden="true"></div>
@@ -52,6 +56,7 @@
           <span class="nav-indicator" aria-hidden="true"></span>
         </nav>
         <span class="nav-divider" aria-hidden="true"></span>
+        <button class="cmd-trigger" type="button" data-open-cmd aria-label="Open command palette (Command or Ctrl K)"><svg class="icon"><use href="#i-search"/></svg><kbd>⌘K</kbd></button>
         <button class="icon-button theme-toggle" type="button" aria-label="Switch color theme" aria-pressed="false"><svg class="icon sun"><use href="#i-sun"/></svg><svg class="icon moon"><use href="#i-moon"/></svg></button>
         <button class="icon-button menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="main-nav"><svg class="icon"><use href="#i-menu"/></svg></button>
       </div>
@@ -60,103 +65,279 @@
 
   <main id="main" class="notes-shell habits-shell">
     <section class="notes-hero reveal">
-      <div class="eyebrow"><span class="small-line"></span>PERSONAL CADENCE &amp; HABITS<span class="section-index">EDITABLE TEMPLATE</span></div>
-      <h1 class="intro-heading"><span class="hero-line"><span>Small rituals, <span class="accent-text">held steady.<svg class="hero-underline" viewBox="0 0 220 14" preserveAspectRatio="none" aria-hidden="true"><path d="M2 10 Q 62 3, 118 8 T 218 6"/></svg></span></span></span></h1>
-      <p class="intro-lead">A quiet space for daily routines, non-research curiosity, and offline recharge—intentionally separated from the academic profile scroll. Customize every block in habits/habits.json.</p>
+      <div class="eyebrow"><span class="small-line"></span>BEYOND RESEARCH · LIFE &amp; CADENCE<span class="section-index">ANALOG LAB</span></div>
+      <h1 class="intro-heading"><span class="hero-line"><span>Quiet rituals, <span class="accent-text">lived slowly.<svg class="hero-underline" viewBox="0 0 220 14" preserveAspectRatio="none" aria-hidden="true"><path d="M2 10 Q 62 3, 118 8 T 218 6"/></svg></span></span></span></h1>
+      <p class="intro-lead">The untitled hours outside papers and deadlines—daily desk focus, long walks, and unhurried curiosity, kept separate from the academic profile.</p>
     </section>
 
-    <div class="notes-toolbar habits-toolbar reveal" role="region" aria-label="Filter habits">
-      <div class="filter-pills" role="tablist" aria-label="Filter habits by pillar">
-        <button type="button" class="filter-pill active" data-filter="All">All</button><button type="button" class="filter-pill" data-filter="Daily Rhythm">Daily Rhythm</button><button type="button" class="filter-pill" data-filter="Craft &amp; Reading">Craft &amp; Reading</button><button type="button" class="filter-pill" data-filter="Offline &amp; Play">Offline &amp; Play</button>
-        <span class="filter-indicator" aria-hidden="true"></span>
+    <section class="manifesto-card reveal" data-manifesto aria-label="Life preface">
+      <div class="manifesto-head">
+        <span class="eyebrow"><span class="small-line"></span>FIELD NOTE · PREFACE</span>
+        <button type="button" class="lang-toggle" data-lang-toggle aria-label="Toggle quote language">中文 / EN</button>
       </div>
-      <span class="quiet-label habits-count">4 HABIT SLOTS</span>
-    </div>
+      <blockquote class="manifesto-quote" data-manifesto-quote data-zh="真正构成一段人生的，往往是那些没有标题的部分。我不会为了让页面看起来丰富而制造经历。生活不是技术内容之间的空白。它本来就是这本博客最重要的正文。" data-en="What truly shapes a life are often the hours without a title. Experiences shouldn&#39;t be invented just to fill a page. Life is not the whitespace between technical work—it is the main text itself." data-zh-meta="节选自旧博客《生活片段 / Life》" data-en-meta="From the original Life &amp; Field Preface">真正构成一段人生的，往往是那些没有标题的部分。我不会为了让页面看起来丰富而制造经历。生活不是技术内容之间的空白。它本来就是这本博客最重要的正文。</blockquote>
+      <p class="manifesto-meta" data-manifesto-meta>节选自旧博客《生活片段 / Life》</p>
+    </section>
+
+    <section class="studio-grid reveal" aria-label="Interactive desk widgets">
+      <div class="timer-card" data-focus-timer>
+        <div class="studio-top">
+          <span class="eyebrow"><span class="small-line"></span>FOCUS CHRONOGRAPH</span>
+          <span class="timer-state" data-timer-state>READY</span>
+        </div>
+        <div class="timer-body">
+          <div class="timer-dial" aria-hidden="true">
+            <svg viewBox="0 0 120 120">
+              <circle class="dial-track" cx="60" cy="60" r="50" />
+              <circle class="dial-ticks" cx="60" cy="60" r="43" stroke-dasharray="1.5 5.2" />
+              <circle class="dial-arc" cx="60" cy="60" r="50" stroke-dasharray="314.16" stroke-dashoffset="0" />
+            </svg>
+            <div class="timer-readout" data-timer-readout>25:00</div>
+          </div>
+          <div class="timer-controls">
+            <div class="timer-presets"><button type="button" class="preset-chip active" data-timer-preset="25">25m Deep Work</button><button type="button" class="preset-chip" data-timer-preset="15">15m Paper Read</button><button type="button" class="preset-chip" data-timer-preset="5">5m Tea Break</button></div>
+            <div class="timer-actions">
+              <button type="button" class="primary-button timer-toggle-btn" data-timer-toggle><svg class="icon"><use href="#i-play"/></svg><span>Start</span></button>
+              <button type="button" class="ghost-button" data-timer-reset aria-label="Reset timer"><svg class="icon"><use href="#i-reset"/></svg><span>Reset</span></button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="companion-card" data-mood-panel>
+        <div class="studio-top">
+          <span class="eyebrow"><span class="small-line"></span>DESK ATMOSPHERE &amp; MOTIF</span>
+          <span class="companion-streak" data-cadence-score>21 / 28 CHECKED</span>
+        </div>
+        <div class="companion-head">
+          <img class="companion-avatar" src="../assets/new-avatar.jpeg" alt="Personal Dragonite avatar" width="48" height="48">
+          <div>
+            <strong>Desk Mood Presets</strong>
+            <p class="mood-caption" data-mood-caption>Crisp cool slate &amp; drafting paper.</p>
+          </div>
+        </div>
+        <div class="mood-chips" role="group" aria-label="Page ambient mood"><button type="button" class="mood-chip active" data-mood-pick="blueprint" data-mood-note="Crisp cool slate &amp; drafting paper."><span class="mood-swatch mood-swatch-blueprint" aria-hidden="true"></span>Blueprint</button><button type="button" class="mood-chip" data-mood-pick="amber" data-mood-note="Warm tungsten reading-desk glow."><span class="mood-swatch mood-swatch-amber" aria-hidden="true"></span>Amber Lamp</button><button type="button" class="mood-chip" data-mood-pick="matcha" data-mood-note="Muted sage calm for slow notes."><span class="mood-swatch mood-swatch-matcha" aria-hidden="true"></span>Matcha Study</button><button type="button" class="mood-chip" data-mood-pick="twilight" data-mood-note="Quiet evening indigo atmosphere."><span class="mood-swatch mood-swatch-twilight" aria-hidden="true"></span>Pittsburgh Dusk</button></div>
+      </div>
+    </section>
 
     <section class="habit-section reveal" aria-labelledby="rhythm-title">
-      <div class="section-heading"><h2 id="rhythm-title">Weekly Rhythm Blueprint</h2><span class="quiet-label">CLICK A TRACK TO INSPECT CADENCE</span></div>
+      <div class="section-heading"><h2 id="rhythm-title">Interactive Weekly Rhythm</h2><span class="quiet-label">CLICK CELLS TO CHECK IN · CLICK TRACKS TO INSPECT</span></div>
       <div class="habit-matrix-card" data-habit-matrix>
         <div class="matrix-head">
           <span class="matrix-col-label">TRACK &amp; WINDOW</span>
           <div class="matrix-days" aria-hidden="true"><span class="matrix-day">Mon</span><span class="matrix-day">Tue</span><span class="matrix-day">Wed</span><span class="matrix-day">Thu</span><span class="matrix-day">Fri</span><span class="matrix-day">Sat</span><span class="matrix-day">Sun</span></div>
         </div>
         <div class="matrix-rows">
-          <button type="button" class="habit-track active" aria-pressed="true" data-track-id="morning" data-category="Daily Rhythm" data-track-label="Morning &amp; First Hour" data-track-window="07:30 – 09:00" data-track-summary="Template slot for wake-up routine, coffee or tea, daylight walk, and setting one clear research intention before opening messages.">
-          <span class="track-info"><strong>Morning &amp; First Hour</strong><span>07:30 – 09:00</span></span>
-          <span class="track-cells"><span class="matrix-cell on" title="Mon" aria-label="Mon: active"></span><span class="matrix-cell on" title="Tue" aria-label="Tue: active"></span><span class="matrix-cell on" title="Wed" aria-label="Wed: active"></span><span class="matrix-cell on" title="Thu" aria-label="Thu: active"></span><span class="matrix-cell on" title="Fri" aria-label="Fri: active"></span><span class="matrix-cell on" title="Sat" aria-label="Sat: active"></span><span class="matrix-cell on" title="Sun" aria-label="Sun: active"></span></span>
-        </button>
-        <button type="button" class="habit-track" aria-pressed="false" data-track-id="deep-work" data-category="Daily Rhythm" data-track-label="Deep Work &amp; Experiments" data-track-window="09:30 – 12:30" data-track-summary="Template slot for uninterrupted paper writing, coding agents, or reading proofs with notifications silenced.">
-          <span class="track-info"><strong>Deep Work &amp; Experiments</strong><span>09:30 – 12:30</span></span>
-          <span class="track-cells"><span class="matrix-cell on" title="Mon" aria-label="Mon: active"></span><span class="matrix-cell on" title="Tue" aria-label="Tue: active"></span><span class="matrix-cell on" title="Wed" aria-label="Wed: active"></span><span class="matrix-cell on" title="Thu" aria-label="Thu: active"></span><span class="matrix-cell on" title="Fri" aria-label="Fri: active"></span><span class="matrix-cell" title="Sat" aria-label="Sat: rest"></span><span class="matrix-cell" title="Sun" aria-label="Sun: rest"></span></span>
-        </button>
-        <button type="button" class="habit-track" aria-pressed="false" data-track-id="movement" data-category="Offline &amp; Play" data-track-label="Movement &amp; Outdoors" data-track-window="17:30 – 19:00" data-track-summary="Template slot for running, badminton, gym sessions, or long evening walks away from screens.">
-          <span class="track-info"><strong>Movement &amp; Outdoors</strong><span>17:30 – 19:00</span></span>
-          <span class="track-cells"><span class="matrix-cell on" title="Mon" aria-label="Mon: active"></span><span class="matrix-cell" title="Tue" aria-label="Tue: rest"></span><span class="matrix-cell on" title="Wed" aria-label="Wed: active"></span><span class="matrix-cell" title="Thu" aria-label="Thu: rest"></span><span class="matrix-cell on" title="Fri" aria-label="Fri: active"></span><span class="matrix-cell on" title="Sat" aria-label="Sat: active"></span><span class="matrix-cell" title="Sun" aria-label="Sun: rest"></span></span>
-        </button>
-        <button type="button" class="habit-track" aria-pressed="false" data-track-id="evening" data-category="Craft &amp; Reading" data-track-label="Evening Reading &amp; Notes" data-track-window="21:30 – 23:00" data-track-summary="Template slot for non-work books, journaling, or sketching distilled ideas into paper margins.">
-          <span class="track-info"><strong>Evening Reading &amp; Notes</strong><span>21:30 – 23:00</span></span>
-          <span class="track-cells"><span class="matrix-cell on" title="Mon" aria-label="Mon: active"></span><span class="matrix-cell on" title="Tue" aria-label="Tue: active"></span><span class="matrix-cell" title="Wed" aria-label="Wed: rest"></span><span class="matrix-cell on" title="Thu" aria-label="Thu: active"></span><span class="matrix-cell" title="Fri" aria-label="Fri: rest"></span><span class="matrix-cell on" title="Sat" aria-label="Sat: active"></span><span class="matrix-cell on" title="Sun" aria-label="Sun: active"></span></span>
-        </button>
+          <div class="habit-track active" data-track-row="morning">
+          <button type="button" class="track-select" aria-pressed="true" data-track-id="morning" data-category="Daily Rhythm" data-track-label="Morning Quiet Hour" data-track-window="07:30 – 09:00" data-track-summary="Unplugged start to the morning before feeds or chats—coffee or tea, daylight, and choosing one clear question for the day.">
+            <strong>Morning Quiet Hour</strong><span>07:30 – 09:00</span>
+          </button>
+          <div class="track-cells" role="group" aria-label="Morning Quiet Hour weekly check-in"><span role="checkbox" tabindex="0" class="matrix-cell on" aria-checked="true" data-cell="morning:0" title="Toggle Mon" aria-label="Morning Quiet Hour — Mon"></span><span role="checkbox" tabindex="0" class="matrix-cell on" aria-checked="true" data-cell="morning:1" title="Toggle Tue" aria-label="Morning Quiet Hour — Tue"></span><span role="checkbox" tabindex="0" class="matrix-cell on" aria-checked="true" data-cell="morning:2" title="Toggle Wed" aria-label="Morning Quiet Hour — Wed"></span><span role="checkbox" tabindex="0" class="matrix-cell on" aria-checked="true" data-cell="morning:3" title="Toggle Thu" aria-label="Morning Quiet Hour — Thu"></span><span role="checkbox" tabindex="0" class="matrix-cell on" aria-checked="true" data-cell="morning:4" title="Toggle Fri" aria-label="Morning Quiet Hour — Fri"></span><span role="checkbox" tabindex="0" class="matrix-cell on" aria-checked="true" data-cell="morning:5" title="Toggle Sat" aria-label="Morning Quiet Hour — Sat"></span><span role="checkbox" tabindex="0" class="matrix-cell on" aria-checked="true" data-cell="morning:6" title="Toggle Sun" aria-label="Morning Quiet Hour — Sun"></span></div>
+        </div>
+        <div class="habit-track" data-track-row="deep-work">
+          <button type="button" class="track-select" aria-pressed="false" data-track-id="deep-work" data-category="Daily Rhythm" data-track-label="Deep Work &amp; Coding" data-track-window="09:30 – 12:30" data-track-summary="Focused block for writing proofs, agent experiments, and debugging with notifications silenced.">
+            <strong>Deep Work &amp; Coding</strong><span>09:30 – 12:30</span>
+          </button>
+          <div class="track-cells" role="group" aria-label="Deep Work &amp; Coding weekly check-in"><span role="checkbox" tabindex="0" class="matrix-cell on" aria-checked="true" data-cell="deep-work:0" title="Toggle Mon" aria-label="Deep Work &amp; Coding — Mon"></span><span role="checkbox" tabindex="0" class="matrix-cell on" aria-checked="true" data-cell="deep-work:1" title="Toggle Tue" aria-label="Deep Work &amp; Coding — Tue"></span><span role="checkbox" tabindex="0" class="matrix-cell on" aria-checked="true" data-cell="deep-work:2" title="Toggle Wed" aria-label="Deep Work &amp; Coding — Wed"></span><span role="checkbox" tabindex="0" class="matrix-cell on" aria-checked="true" data-cell="deep-work:3" title="Toggle Thu" aria-label="Deep Work &amp; Coding — Thu"></span><span role="checkbox" tabindex="0" class="matrix-cell on" aria-checked="true" data-cell="deep-work:4" title="Toggle Fri" aria-label="Deep Work &amp; Coding — Fri"></span><span role="checkbox" tabindex="0" class="matrix-cell" aria-checked="false" data-cell="deep-work:5" title="Toggle Sat" aria-label="Deep Work &amp; Coding — Sat"></span><span role="checkbox" tabindex="0" class="matrix-cell" aria-checked="false" data-cell="deep-work:6" title="Toggle Sun" aria-label="Deep Work &amp; Coding — Sun"></span></div>
+        </div>
+        <div class="habit-track" data-track-row="movement">
+          <button type="button" class="track-select" aria-pressed="false" data-track-id="movement" data-category="Offline &amp; Play" data-track-label="Walks &amp; Movement" data-track-window="17:30 – 19:00" data-track-summary="Stepping outside without podcasts—long city walks, court sports, or unhurried evening air to reset working memory.">
+            <strong>Walks &amp; Movement</strong><span>17:30 – 19:00</span>
+          </button>
+          <div class="track-cells" role="group" aria-label="Walks &amp; Movement weekly check-in"><span role="checkbox" tabindex="0" class="matrix-cell on" aria-checked="true" data-cell="movement:0" title="Toggle Mon" aria-label="Walks &amp; Movement — Mon"></span><span role="checkbox" tabindex="0" class="matrix-cell" aria-checked="false" data-cell="movement:1" title="Toggle Tue" aria-label="Walks &amp; Movement — Tue"></span><span role="checkbox" tabindex="0" class="matrix-cell on" aria-checked="true" data-cell="movement:2" title="Toggle Wed" aria-label="Walks &amp; Movement — Wed"></span><span role="checkbox" tabindex="0" class="matrix-cell" aria-checked="false" data-cell="movement:3" title="Toggle Thu" aria-label="Walks &amp; Movement — Thu"></span><span role="checkbox" tabindex="0" class="matrix-cell on" aria-checked="true" data-cell="movement:4" title="Toggle Fri" aria-label="Walks &amp; Movement — Fri"></span><span role="checkbox" tabindex="0" class="matrix-cell on" aria-checked="true" data-cell="movement:5" title="Toggle Sat" aria-label="Walks &amp; Movement — Sat"></span><span role="checkbox" tabindex="0" class="matrix-cell" aria-checked="false" data-cell="movement:6" title="Toggle Sun" aria-label="Walks &amp; Movement — Sun"></span></div>
+        </div>
+        <div class="habit-track" data-track-row="evening">
+          <button type="button" class="track-select" aria-pressed="false" data-track-id="evening" data-category="Craft &amp; Reading" data-track-label="Evening Marginalia" data-track-window="21:30 – 23:00" data-track-summary="Reading outside ML systems and jotting unfinished observations before they fade.">
+            <strong>Evening Marginalia</strong><span>21:30 – 23:00</span>
+          </button>
+          <div class="track-cells" role="group" aria-label="Evening Marginalia weekly check-in"><span role="checkbox" tabindex="0" class="matrix-cell on" aria-checked="true" data-cell="evening:0" title="Toggle Mon" aria-label="Evening Marginalia — Mon"></span><span role="checkbox" tabindex="0" class="matrix-cell on" aria-checked="true" data-cell="evening:1" title="Toggle Tue" aria-label="Evening Marginalia — Tue"></span><span role="checkbox" tabindex="0" class="matrix-cell" aria-checked="false" data-cell="evening:2" title="Toggle Wed" aria-label="Evening Marginalia — Wed"></span><span role="checkbox" tabindex="0" class="matrix-cell on" aria-checked="true" data-cell="evening:3" title="Toggle Thu" aria-label="Evening Marginalia — Thu"></span><span role="checkbox" tabindex="0" class="matrix-cell" aria-checked="false" data-cell="evening:4" title="Toggle Fri" aria-label="Evening Marginalia — Fri"></span><span role="checkbox" tabindex="0" class="matrix-cell on" aria-checked="true" data-cell="evening:5" title="Toggle Sat" aria-label="Evening Marginalia — Sat"></span><span role="checkbox" tabindex="0" class="matrix-cell on" aria-checked="true" data-cell="evening:6" title="Toggle Sun" aria-label="Evening Marginalia — Sun"></span></div>
+        </div>
         </div>
         <div class="matrix-detail" role="status" aria-live="polite">
-          <div class="matrix-detail-meta"><strong data-detail-title>Morning &amp; First Hour</strong><span data-detail-window>07:30 – 09:00</span></div>
-          <p data-detail-summary>Template slot for wake-up routine, coffee or tea, daylight walk, and setting one clear research intention before opening messages.</p>
+          <div class="matrix-detail-meta">
+            <div><strong data-detail-title>Morning Quiet Hour</strong><span class="detail-window" data-detail-window>07:30 – 09:00</span></div>
+            <button type="button" class="matrix-reset-btn" data-matrix-reset>Reset defaults</button>
+          </div>
+          <p data-detail-summary>Unplugged start to the morning before feeds or chats—coffee or tea, daylight, and choosing one clear question for the day.</p>
         </div>
       </div>
     </section>
 
+    <div class="notes-toolbar habits-toolbar reveal" role="region" aria-label="Filter life anchors">
+      <div class="filter-pills" role="tablist" aria-label="Filter habits by pillar">
+        <button type="button" class="filter-pill active" data-filter="All">All</button><button type="button" class="filter-pill" data-filter="Daily Rhythm">Daily Rhythm</button><button type="button" class="filter-pill" data-filter="Craft &amp; Reading">Craft &amp; Reading</button><button type="button" class="filter-pill" data-filter="Offline &amp; Play">Offline &amp; Play</button>
+        <span class="filter-indicator" aria-hidden="true"></span>
+      </div>
+      <span class="quiet-label habits-count">4 FIELD ANCHORS</span>
+    </div>
+
     <section class="habit-section reveal" aria-labelledby="cards-title">
-      <div class="section-heading"><h2 id="cards-title">Habits &amp; Offline Interests</h2><span class="quiet-label">PERSONAL TEMPLATES</span></div>
+      <div class="section-heading"><h2 id="cards-title">Life Anchors &amp; Open Fields</h2><span class="quiet-label">EVOLVES WITH REAL DAYS</span></div>
       <div class="habit-grid">
         <article class="habit-card" data-category="Daily Rhythm">
-        <div class="habit-card-top"><span class="writing-cat">DAILY RHYTHM</span><span class="habit-cadence">Daily · Anchor</span></div>
-        <h3>Start Slow, Ship Steady</h3>
-        <p>Placeholder slot for your morning anchor—whether espresso, tea, journaling, or a zero-feed first hour before diving into experiments.</p>
-        <div class="writing-tags"><span>Morning ritual</span><span>Focus block</span><span>No-scroll start</span></div>
+        <div class="habit-card-top"><span class="writing-cat">DAILY RHYTHM</span><span class="habit-cadence">Anchor · Daily</span></div>
+        <h3>Zero-Feed First Hour</h3>
+        <p>Keeping the first stretch of the morning free from timelines and reactive tasks—just warm tea, notebook margins, and quiet momentum.</p>
+        <div class="writing-tags"><span>Morning rhythm</span><span>Single thread</span><span>Tea / Coffee</span></div>
       </article>
       <article class="habit-card" data-category="Craft &amp; Reading">
-        <div class="habit-card-top"><span class="writing-cat">CRAFT &amp; READING</span><span class="habit-cadence">Weekly · Notebook</span></div>
-        <h3>Commonplace Reading &amp; Marginalia</h3>
-        <p>Placeholder slot for books outside ML systems—history, design essays, literature, or handwritten scratchpads you revisit every week.</p>
-        <div class="writing-tags"><span>Reading list</span><span>Paper notes</span><span>Long-form</span></div>
+        <div class="habit-card-top"><span class="writing-cat">CRAFT &amp; READING</span><span class="habit-cadence">Open Archive</span></div>
+        <h3>Reading Beyond the Syllabus</h3>
+        <p>Long-form essays, history, design engineering notes, and half-formed thoughts saved before they insist on turning into a conclusion.</p>
+        <div class="writing-tags"><span>Marginalia</span><span>Essays</span><span>Curious reading</span></div>
       </article>
       <article class="habit-card" data-category="Offline &amp; Play">
-        <div class="habit-card-top"><span class="writing-cat">OFFLINE &amp; PLAY</span><span class="habit-cadence">3–4× / Week · Reset</span></div>
-        <h3>Sport, Miles &amp; City Walks</h3>
-        <p>Placeholder slot for your go-to physical reset—running routes, court sports, strength training, or weekend walks across Pittsburgh &amp; Hangzhou.</p>
-        <div class="writing-tags"><span>Running / Sports</span><span>Outdoors</span><span>Screen break</span></div>
+        <div class="habit-card-top"><span class="writing-cat">OFFLINE &amp; PLAY</span><span class="habit-cadence">Places · On Foot</span></div>
+        <h3>Paths Between Campuses</h3>
+        <p>Streets wandered between Hangzhou, Oxford, and Pittsburgh, memorable dinners, long conversations, and seasons observed at walking speed.</p>
+        <div class="writing-tags"><span>Hangzhou</span><span>Oxford</span><span>Pittsburgh</span></div>
       </article>
       <article class="habit-card" data-category="Offline &amp; Play">
-        <div class="habit-card-top"><span class="writing-cat">OFFLINE &amp; PLAY</span><span class="habit-cadence">Weekend · Play</span></div>
-        <h3>Collections, Music &amp; Small Joys</h3>
-        <p>Placeholder slot for creative side-quests and personal favorites—Pokémon nostalgia, photography, mechanical gear, or music on repeat.</p>
-        <div class="writing-tags"><span>Hobbies</span><span>Music &amp; Film</span><span>Curiosity</span></div>
+        <div class="habit-card-top"><span class="writing-cat">OFFLINE &amp; PLAY</span><span class="habit-cadence">Companion · Play</span></div>
+        <h3>Small Joys &amp; Desk Artifacts</h3>
+        <p>The human details beside the terminal: a Pokémon avatar kept since early blogs, films, albums on repeat, and patient offline hobbies.</p>
+        <div class="writing-tags"><span>Pokémon motif</span><span>Music &amp; Film</span><span>Analog desk</span></div>
       </article>
       </div>
     </section>
 
     <section class="habit-section reveal" aria-labelledby="shelf-title">
-      <div class="section-heading"><h2 id="shelf-title">Current Rotation</h2><span class="quiet-label">EDIT IN HABITS.JSON</span></div>
+      <div class="section-heading"><h2 id="shelf-title">Open Field Log</h2><span class="quiet-label">UNWRITTEN UNTIL LIVED · HABITS.JSON</span></div>
       <div class="shelf-grid">
         <div class="shelf-item">
-        <span class="eyebrow"><span class="small-line"></span>READING</span>
-        <strong>Replace with current book</strong>
-        <span class="shelf-meta">Fiction / Essay / Systems</span>
+        <span class="eyebrow"><span class="small-line"></span>CURRENTLY READING</span>
+        <strong>Next non-paper pick</strong>
+        <span class="shelf-meta">Essays · Literature · Design</span>
       </div>
       <div class="shelf-item">
-        <span class="eyebrow"><span class="small-line"></span>LISTENING</span>
-        <strong>Replace with album or playlist</strong>
-        <span class="shelf-meta">Deep focus / Late night</span>
+        <span class="eyebrow"><span class="small-line"></span>LATE-NIGHT LISTENING</span>
+        <strong>Quiet study rotation</strong>
+        <span class="shelf-meta">Instrumental · Ambient · Acoustic</span>
       </div>
       <div class="shelf-item">
-        <span class="eyebrow"><span class="small-line"></span>DAILY SETUP</span>
-        <strong>Replace with tools or gear</strong>
-        <span class="shelf-meta">Editor / Notebook / Camera</span>
+        <span class="eyebrow"><span class="small-line"></span>DESK COMPANION</span>
+        <strong>Tea, grid pad &amp; Dragonite badge</strong>
+        <span class="shelf-meta">Offline recharge</span>
       </div>
       </div>
     </section>
 
-    <footer class="site-footer notes-footer"><p>© 2026 Shiwei Liu <span>·</span> Habits &amp; Cadence</p><div class="footer-links"><a href="../notes/">Writing</a><span>·</span><a href="../">Back to homepage <span aria-hidden="true">→</span></a></div></footer>
+    <footer class="site-footer notes-footer"><p>© 2026 Shiwei Liu <span>·</span> Life &amp; Cadence</p><div class="footer-links"><a href="../notes/">Writing</a><span>·</span><a href="../">Back to homepage <span aria-hidden="true">→</span></a></div></footer>
   </main>
+  <dialog id="cmd-dialog" class="cmd-dialog" aria-labelledby="cmd-title">
+    <div class="cmd-head">
+      <svg class="icon"><use href="#i-search"/></svg>
+      <label class="cmd-title-label" id="cmd-title" for="cmd-input">Command Palette</label>
+      <input id="cmd-input" class="cmd-input" type="text" inputmode="search" data-cmd-input placeholder="Jump to view, section, action, or note…" autocomplete="off">
+      <button type="button" class="cmd-close" data-close-cmd aria-label="Close command palette"><kbd>ESC</kbd></button>
+    </div>
+    <div class="cmd-body" data-cmd-list>
+      <div class="cmd-section-label" data-cmd-heading="Navigation">SWITCH VIEW OR SECTION</div>
+      <a class="cmd-item" href="../" data-cmd-search="overview profile about academic home">
+        <span class="cmd-cat">View</span>
+        <span class="cmd-label">Academic Overview &amp; Profile</span>
+        <span class="cmd-meta">/</span>
+      </a>
+      <a class="cmd-item" href="../notes/" data-cmd-search="writing notes blog research papers archive">
+        <span class="cmd-cat">View</span>
+        <span class="cmd-label">Writing &amp; Research Notes (11)</span>
+        <span class="cmd-meta">/notes/</span>
+      </a>
+      <a class="cmd-item" href="../habits/" data-cmd-search="habit life rhythm routine timer hobbies field lab">
+        <span class="cmd-cat">View</span>
+        <span class="cmd-label">Habit, Cadence &amp; Analog Lab</span>
+        <span class="cmd-meta">/habits/</span>
+      </a>
+      <a class="cmd-item" href="../#publications" data-cmd-search="publications paper locorag emnlp">
+        <span class="cmd-cat">Section</span>
+        <span class="cmd-label">Selected Publication · LoCoRAG (EMNLP 2026)</span>
+        <span class="cmd-meta">#publications</span>
+      </a>
+      <a class="cmd-item" href="../#experience" data-cmd-search="experience cmu zju research intern">
+        <span class="cmd-cat">Section</span>
+        <span class="cmd-label">Research Experience · CMU LTI &amp; ZJU</span>
+        <span class="cmd-meta">#experience</span>
+      </a>
+      <div class="cmd-section-label" data-cmd-heading="Actions">QUICK ACTIONS</div>
+      <button type="button" class="cmd-item" data-cmd-action="theme" data-cmd-search="theme dark light appearance mode toggle">
+        <span class="cmd-cat">Action</span>
+        <span class="cmd-label">Toggle Light / Dark Theme</span>
+        <span class="cmd-meta">Appearance</span>
+      </button>
+      <button type="button" class="cmd-item" data-cmd-action="email" data-cmd-search="copy email mail contact lsw">
+        <span class="cmd-cat">Action</span>
+        <span class="cmd-label">Copy Email Address (lsw13084725887@gmail.com)</span>
+        <span class="cmd-meta">Clipboard</span>
+      </button>
+      <a class="cmd-item" href="../files/shiwei-liu-cv.pdf" target="_blank" rel="noopener" data-cmd-search="cv curriculum vitae resume pdf">
+        <span class="cmd-cat">File</span>
+        <span class="cmd-label">Open Curriculum Vitae (PDF)</span>
+        <span class="cmd-meta">PDF ↗</span>
+      </a>
+      <div class="cmd-section-label" data-cmd-heading="Notes">RESEARCH &amp; ENGINEERING NOTES</div>
+      <a class="cmd-item" href="../notes/opsd-foundations-and-failure-modes/" data-cmd-group="Notes" data-cmd-search="on-policy self-distillation：从范式提出到 thinking models 失效边界 opsd &amp; post-training opsd post-training self-distillation thinking models">
+        <span class="cmd-cat">OPSD &amp; Post-Training</span>
+        <span class="cmd-label">On-Policy Self-Distillation：从范式提出到 Thinking Models 失效边界</span>
+        <span class="cmd-meta">6 min</span>
+      </a>
+      <a class="cmd-item" href="../notes/opsd-pi-design-and-agent-distillation/" data-cmd-group="Notes" data-cmd-search="self-teacher 究竟该看什么？pi 设计与 multi-turn / swe agent 自蒸馏 opsd &amp; post-training privileged information multi-turn agent swe-bench opsd">
+        <span class="cmd-cat">OPSD &amp; Post-Training</span>
+        <span class="cmd-label">Self-Teacher 究竟该看什么？PI 设计与 Multi-Turn / SWE Agent 自蒸馏</span>
+        <span class="cmd-meta">6 min</span>
+      </a>
+      <a class="cmd-item" href="../notes/rlvr-deep-research-and-reward-hacking/" data-cmd-group="Notes" data-cmd-search="rlvr 与 agent 可靠性：动态 rubric、reward hacking 与作弊审计 rlvr &amp; agents rlvr deep research reward hacking swe-bench">
+        <span class="cmd-cat">RLVR &amp; Agents</span>
+        <span class="cmd-label">RLVR 与 Agent 可靠性：动态 Rubric、Reward Hacking 与作弊审计</span>
+        <span class="cmd-meta">4 min</span>
+      </a>
+      <a class="cmd-item" href="../notes/self-rag-self-reflection-notes/" data-cmd-group="Notes" data-cmd-search="self-rag 重读：按需检索、reflection tokens 与全局纠错的边界 rag &amp; memory self-rag agentic rag self-reflection factuality">
+        <span class="cmd-cat">RAG &amp; Memory</span>
+        <span class="cmd-label">Self-RAG 重读：按需检索、Reflection Tokens 与全局纠错的边界</span>
+        <span class="cmd-meta">2 min</span>
+      </a>
+      <a class="cmd-item" href="../notes/agent-memory-graph-systems/" data-cmd-group="Notes" data-cmd-search="agent memory 与图记忆系统：从分层记忆到可控决策 rag &amp; memory agent memory graph systems">
+        <span class="cmd-cat">RAG &amp; Memory</span>
+        <span class="cmd-label">Agent Memory 与图记忆系统：从分层记忆到可控决策</span>
+        <span class="cmd-meta">3 min</span>
+      </a>
+      <a class="cmd-item" href="../notes/ai-video-storage-research/" data-cmd-group="Notes" data-cmd-search="ai 视频存储系统调研：从录像留存到城市级视觉数据底座 systems storage video ai vector indexing systems">
+        <span class="cmd-cat">Systems</span>
+        <span class="cmd-label">AI 视频存储系统调研：从录像留存到城市级视觉数据底座</span>
+        <span class="cmd-meta">2 min</span>
+      </a>
+      <a class="cmd-item" href="../notes/engineering-project-retrospective/" data-cmd-group="Notes" data-cmd-search="把 ai demo 变成可审计系统：几次 agent 工程实践复盘 systems agent workflow reproducibility auditability product engineering">
+        <span class="cmd-cat">Systems</span>
+        <span class="cmd-label">把 AI Demo 变成可审计系统：几次 Agent 工程实践复盘</span>
+        <span class="cmd-meta">2 min</span>
+      </a>
+      <a class="cmd-item" href="../notes/llm-systems-learning-roadmap/" data-cmd-group="Notes" data-cmd-search="llm systems 全栈拆解：从 autograd、cuda kernel 到 sglang 与 rlhf learning llm systems cuda distributed training sglang">
+        <span class="cmd-cat">Learning</span>
+        <span class="cmd-label">LLM Systems 全栈拆解：从 Autograd、CUDA Kernel 到 SGLang 与 RLHF</span>
+        <span class="cmd-meta">3 min</span>
+      </a>
+      <a class="cmd-item" href="../notes/rag-graphrag-research-notes/" data-cmd-group="Notes" data-cmd-search="从 naive rag 到结构化多跳推理：locorag 与 graphrag 的工程思考 rag &amp; memory locorag graphrag multi-hop qa evaluation">
+        <span class="cmd-cat">RAG &amp; Memory</span>
+        <span class="cmd-label">从 Naive RAG 到结构化多跳推理：LoCoRAG 与 GraphRAG 的工程思考</span>
+        <span class="cmd-meta">3 min</span>
+      </a>
+      <a class="cmd-item" href="../notes/rel-llm-tog-graph-reasoning/" data-cmd-group="Notes" data-cmd-search="关系数据库上的图推理：gnn 投影与 tog 显式探索的权衡 rag &amp; memory rel-llm tog graph reasoning relational learning">
+        <span class="cmd-cat">RAG &amp; Memory</span>
+        <span class="cmd-label">关系数据库上的图推理：GNN 投影与 ToG 显式探索的权衡</span>
+        <span class="cmd-meta">3 min</span>
+      </a>
+      <a class="cmd-item" href="../notes/vibe-coding-tool-making/" data-cmd-group="Notes" data-cmd-search="交互式前端与 agent skill：把科研直觉做成可摸到的工具 systems interactive ui tool making design engineering agent skills">
+        <span class="cmd-cat">Systems</span>
+        <span class="cmd-label">交互式前端与 Agent Skill：把科研直觉做成可摸到的工具</span>
+        <span class="cmd-meta">2 min</span>
+      </a>
+      <p class="cmd-empty" data-cmd-empty hidden>No matching commands or notes.</p>
+    </div>
+    <div class="cmd-foot">
+      <span><kbd>↑</kbd><kbd>↓</kbd> Navigate</span>
+      <span><kbd>↵</kbd> Open</span>
+      <span><kbd>⌘K</kbd> Toggle</span>
+    </div>
+  </dialog>
+  <div class="toast" role="status" aria-live="polite"></div>
 </body>
 </html>
